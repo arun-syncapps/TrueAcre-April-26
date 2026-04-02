@@ -1,0 +1,546 @@
+// =============================================================================
+// TrueAcre Database Schema — Production Architecture
+// PostgreSQL + PostGIS | Prisma ORM
+// =============================================================================
+
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["postgresqlExtensions"]
+}
+
+datasource db {
+  provider   = "postgresql"
+  url        = env("DATABASE_URL")
+  extensions = [postgis]
+}
+
+// =============================================================================
+// ENUMS
+// =============================================================================
+
+enum Role {
+  SUPER_ADMIN
+  VERIFIER
+  AGENT
+  SELLER
+  BUYER
+  CORPORATE_INVESTOR
+}
+
+enum VerificationStatus {
+  PENDING
+  IN_REVIEW
+  APPROVED
+  REJECTED
+}
+
+enum ZoningType {
+  AGRICULTURAL
+  COMMERCIAL
+  RESIDENTIAL
+  MIXED_USE
+}
+
+enum SoilType {
+  RED
+  BLACK_COTTON
+  ALLUVIAL
+  LATERITE
+  MURRUM
+  SANDY
+  CLAY
+}
+
+enum WaterSourceType {
+  BOREWELL
+  CANAL
+  RIVER
+  RAINFED
+  DAM
+  TANK
+  DRIP_IRRIGATION
+}
+
+enum TitleStatus {
+  CLEAR
+  JOINT
+  DISPUTED
+  UNDER_LITIGATION
+  PATTADAR
+}
+
+enum ListingStatus {
+  DRAFT
+  REVIEW
+  ACTIVE
+  SOLD
+  EXPIRED
+  REJECTED
+}
+
+enum LeadStatus {
+  NEW
+  CONTACTED
+  SITE_VISIT_SCHEDULED
+  SITE_VISIT_DONE
+  NEGOTIATING
+  CLOSED_WON
+  CLOSED_LOST
+}
+
+enum KYCDocType {
+  AADHAAR
+  PAN
+  VOTER_ID
+  PASSPORT
+  DRIVING_LICENSE
+}
+
+enum PropertyMediaType {
+  IMAGE
+  DRONE_VIDEO
+  LAND_DOCUMENT
+  TITLE_DEED
+  PATTADAR_PASSBOOK
+  ENCUMBRANCE_CERT
+  SOIL_REPORT
+}
+
+enum Language {
+  ENGLISH
+  TELUGU
+  HINDI
+  KANNADA
+  MARATHI
+  TAMIL
+}
+
+// =============================================================================
+// IDENTITY & AUTH (NextAuth compatible)
+// =============================================================================
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+// =============================================================================
+// USER MODEL — Central Identity
+// =============================================================================
+
+model User {
+  id              String    @id @default(cuid())
+  name            String?
+  email           String?   @unique
+  emailVerified   DateTime?
+  image           String?
+  phone           String?   @unique
+  whatsapp        String?
+  bio             String?   @db.Text
+  preferredLang   Language  @default(ENGLISH)
+
+  // Role & Trust
+  role            Role      @default(BUYER)
+  trustScore      Int       @default(0) // 0-100
+  responseRate    Int       @default(0) // percentage
+  isOnboarded     Boolean   @default(false)
+
+  // Timestamps
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  lastActiveAt    DateTime?
+
+  // Organization
+  agencyId        String?
+  agency          Agency?   @relation(fields: [agencyId], references: [id])
+
+  // Location preference
+  baseLocationId  String?
+  baseLocation    Location? @relation("UserBaseLocation", fields: [baseLocationId], references: [id])
+
+  // === RELATIONS ===
+  accounts        Account[]
+  sessions        Session[]
+  kyc             KYCProfile?
+  properties      Property[]        @relation("PropertyOwner")
+  savedProperties SavedProperty[]
+  leadsAsBuyer    Lead[]            @relation("LeadBuyer")
+  leadsAsAgent    Lead[]            @relation("LeadAgent")
+  sentMessages    Message[]         @relation("MessageSender")
+  receivedMessages Message[]        @relation("MessageReceiver")
+  activityLog     UserActivity[]
+  reviews         Review[]          @relation("ReviewAuthor")
+  reviewsReceived Review[]          @relation("UserReviewTarget")
+}
+
+model Agency {
+  id          String   @id @default(cuid())
+  name        String
+  slug        String   @unique
+  description String?  @db.Text
+  logo        String?
+  website     String?
+  phone       String?
+  verified    Boolean  @default(false)
+  reraNumber  String?  // Real Estate Regulatory Authority
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  members     User[]
+  properties  Property[]
+}
+
+// =============================================================================
+// KYC & VERIFICATION
+// =============================================================================
+
+model KYCProfile {
+  id             String             @id @default(cuid())
+  userId         String             @unique
+  user           User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // Document fields
+  docType        KYCDocType         @default(AADHAAR)
+  docNumber      String?            // Encrypted/hashed
+  documentUrl    String             // S3/cloud URL
+  selfieUrl      String?            // Optional selfie verification
+  panNumber      String?
+
+  // Status
+  status         VerificationStatus @default(PENDING)
+  verifiedById   String?
+  verifiedAt     DateTime?
+  rejectionNote  String?
+
+  uploadedAt     DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+}
+
+// =============================================================================
+// LOCATION MODEL — Geographic Hierarchy
+// =============================================================================
+
+model Location {
+  id              String   @id @default(cuid())
+  name            String                                    // "Ranga Reddy"
+  slug            String   @unique                          // "ranga-reddy"
+  type            String   @default("DISTRICT")             // DISTRICT | MANDAL | VILLAGE
+
+  // Hierarchy
+  parentId        String?
+  parent          Location?  @relation("LocationHierarchy", fields: [parentId], references: [id])
+  children        Location[] @relation("LocationHierarchy")
+
+  // Geographic
+  state           String                                    // "Telangana"
+  centerLat       Float?
+  centerLng       Float?
+  boundingBox     Unsupported("geometry(Polygon, 4326)")?   // District boundary polygon
+
+  // Aggregate Market Data (updated via cron/trigger)
+  avgPricePerAcre Float?                                    // In lakhs
+  totalListings   Int       @default(0)
+  dominantSoil    SoilType?
+  avgWaterDepth   Float?                                    // In feet
+  yoyGrowthPct    Float?                                    // Year-over-year appreciation %
+  climate         String?                                   // "Semi-arid, 700mm rainfall"
+  topCrops        String[]                                  // ["Mango", "Cotton", "Paddy"]
+
+  // Timestamps
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  // === RELATIONS ===
+  properties      Property[]
+  usersBasedHere  User[]   @relation("UserBaseLocation")
+  reviews         Review[] @relation("LocationReviewTarget")
+
+  @@index([state])
+  @@index([type])
+  @@index([slug])
+}
+
+// =============================================================================
+// PROPERTY MODEL — The Central Hub
+// =============================================================================
+
+model Property {
+  id                String             @id @default(cuid())
+  title             String
+  slug              String             @unique
+  description       String             @db.Text
+
+  // Pricing
+  price             Float                                   // Total price in INR
+  pricePerAcre      Float?                                  // Computed
+  isNegotiable      Boolean            @default(true)
+
+  // Land Details
+  acreage           Float
+  soilType          SoilType           @default(RED)
+  waterSource       WaterSourceType    @default(BOREWELL)
+  waterYieldInches  Float?                                  // Borewell yield
+  borewellDepth     Float?                                  // In feet
+  zoning            ZoningType         @default(AGRICULTURAL)
+  titleStatus       TitleStatus        @default(CLEAR)
+  elevation         Float?                                  // In feet
+  roadFrontageM     Float?                                  // In meters
+  roadType          String?                                 // "30ft black-top"
+
+  // Listing Status
+  listingStatus     ListingStatus      @default(DRAFT)
+  verificationStatus VerificationStatus @default(PENDING)
+  isFeatured        Boolean            @default(false)
+  viewCount         Int                @default(0)
+  inquiryCount      Int                @default(0)
+
+  // GIS / Spatial
+  boundary          Unsupported("geometry(Polygon, 4326)")?
+  centerLat         Float
+  centerLng         Float
+
+  // Proximity (auto-computed via Places API)
+  distHighwayKm     Float?
+  distNearestTown   Float?
+  nearestTownName   String?
+  distHospitalKm    Float?
+  distSchoolKm      Float?
+
+  // Features & Agronomics
+  features          String[]                                // ["Fenced", "Solar", "Drip Irrigation"]
+  cropHistory       String[]                                // ["Mango 2023", "Cotton 2024"]
+  youtubeEmbed      String?
+  virtualTourUrl    String?
+  electricityAccess Boolean            @default(false)
+  fencingType       String?                                 // "Barbed Wire", "Chain Link"
+  annualTaxes       Float?                                  // In INR
+  ownershipType     String?                                 // "Freehold", "Leasehold"
+  legalScore        Int?                                    // 0-100 Trust Score assigned by Admin
+
+  // Timestamps
+  listedAt          DateTime?
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+  expiresAt         DateTime?
+
+  // === FOREIGN KEYS ===
+  ownerId           String
+  owner             User               @relation("PropertyOwner", fields: [ownerId], references: [id])
+
+  agencyId          String?
+  agency            Agency?            @relation(fields: [agencyId], references: [id])
+
+  locationId        String
+  location          Location           @relation(fields: [locationId], references: [id])
+
+  // === RELATIONS ===
+  media             PropertyMedia[]
+  saves           SavedProperty[]
+  leads           Lead[]
+  analytics       PropertyAnalytics[]
+  reviews         Review[]           @relation("PropertyReviewTarget")
+
+  @@index([locationId])
+  @@index([ownerId])
+  @@index([listingStatus])
+  @@index([soilType])
+  @@index([price])
+  @@index([acreage])
+}
+
+// =============================================================================
+// PROPERTY MEDIA — Images, Documents, Drone Video
+// =============================================================================
+
+model PropertyMedia {
+  id          String            @id @default(cuid())
+  propertyId  String
+  property    Property          @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+
+  type        PropertyMediaType @default(IMAGE)
+  url         String
+  caption     String?
+  sortOrder   Int               @default(0)
+  isPublic    Boolean           @default(true)  // Some docs are private
+  
+  // Document Verification (Admin)
+  status      VerificationStatus @default(PENDING)
+  verifiedAt  DateTime?
+  verifiedBy  String?           // Admin User ID
+  adminNote   String?           @db.Text
+
+  uploadedAt  DateTime          @default(now())
+
+  @@index([propertyId])
+}
+
+// =============================================================================
+// PROPERTY ANALYTICS — Impression vs Click tracking
+// =============================================================================
+
+model PropertyAnalytics {
+  id          String   @id @default(cuid())
+  propertyId  String
+  property    Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+
+  date        DateTime @db.Date
+  impressions Int      @default(0)
+  clicks      Int      @default(0)
+  saves       Int      @default(0)
+  inquiries   Int      @default(0)
+  mapViews    Int      @default(0)
+
+  @@unique([propertyId, date])
+  @@index([propertyId])
+}
+
+// =============================================================================
+// SAVED PROPERTIES (Wishlist)
+// =============================================================================
+
+model SavedProperty {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  propertyId String
+  property   Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  note       String?  // User's private note
+  savedAt    DateTime @default(now())
+
+  @@unique([userId, propertyId])
+}
+
+// =============================================================================
+// LEADS & MESSAGING
+// =============================================================================
+
+model Lead {
+  id          String     @id @default(cuid())
+  propertyId  String
+  property    Property   @relation(fields: [propertyId], references: [id])
+
+  buyerId     String
+  buyer       User       @relation("LeadBuyer", fields: [buyerId], references: [id])
+
+  agentId     String?
+  agent       User?      @relation("LeadAgent", fields: [agentId], references: [id])
+
+  status      LeadStatus @default(NEW)
+  source      String?    // "search_page", "property_detail", "agent_profile"
+  message     String?    @db.Text
+  budget      String?
+  visitDate   DateTime?
+
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  messages    Message[]
+
+  @@index([propertyId])
+  @@index([buyerId])
+  @@index([agentId])
+}
+
+model Message {
+  id         String   @id @default(cuid())
+  leadId     String
+  lead       Lead     @relation(fields: [leadId], references: [id], onDelete: Cascade)
+
+  senderId   String
+  sender     User     @relation("MessageSender", fields: [senderId], references: [id])
+
+  receiverId String
+  receiver   User     @relation("MessageReceiver", fields: [receiverId], references: [id])
+
+  content    String   @db.Text
+  isRead     Boolean  @default(false)
+  sentAt     DateTime @default(now())
+
+  @@index([leadId])
+  @@index([receiverId, isRead])
+}
+
+// =============================================================================
+// REVIEWS & RATINGS
+// =============================================================================
+
+model Review {
+  id         String   @id @default(cuid())
+  authorId   String
+  author     User     @relation("ReviewAuthor", fields: [authorId], references: [id])
+
+  // Polymorphic-like relations (only one of these should be populated per review)
+  targetUserId String?
+  targetUser   User?  @relation("UserReviewTarget", fields: [targetUserId], references: [id])
+
+  propertyId String?
+  property   Property? @relation("PropertyReviewTarget", fields: [propertyId], references: [id])
+
+  locationId String?
+  location   Location? @relation("LocationReviewTarget", fields: [locationId], references: [id])
+
+  rating     Int      // 1-5
+  comment    String?  @db.Text
+  isVerified Boolean  @default(false) // Only from completed transactions
+
+  createdAt  DateTime @default(now())
+
+  @@index([authorId])
+  @@index([targetUserId])
+  @@index([propertyId])
+  @@index([locationId])
+}
+
+// =============================================================================
+// USER ACTIVITY LOG — Analytics & Tracking
+// =============================================================================
+
+model UserActivity {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  event      String   // "property_viewed", "filter_applied", "polygon_drawn"
+  metadata   Json?    // { propertyId: "...", filterType: "soil" }
+  page       String?  // "/search", "/property/prop-1"
+  ipAddress  String?
+  userAgent  String?
+
+  createdAt  DateTime @default(now())
+
+  @@index([userId])
+  @@index([event])
+  @@index([createdAt])
+}
