@@ -1,0 +1,44 @@
+name: "TrueAcre AI-Ops Auditor"
+
+on:
+  deployment_status:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+jobs:
+  audit:
+    if: github.event_name == 'deployment_status' && github.event.deployment_status.state == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Sovereignty Branch
+        uses: actions/checkout@v4
+
+      - name: Setup Multi-Agent Node Environment
+        uses: actions/setup-node@v4
+        with:
+          node-version: 18
+          cache: 'npm'
+
+      - name: Boot-up Agent Dependences
+        run: npm ci
+
+      - name: Engage Autonomous Audit Agent
+        id: auditor
+        env:
+          DEPLOY_URL: ${{ github.event.deployment_status.target_url }}
+        run: node scripts/audit_agent.js
+
+      - name: Manifest Agent Verification on PR
+        if: always()
+        uses: thollander/actions-comment-pull-request@v2
+        with:
+          message: |
+            ### 🤖 AI-Ops Trust Report
+            
+            Verified Deployment for Branch: `${{ github.ref_name }}`
+            Target URL: ${{ github.event.deployment_status.target_url }}
+            
+            **Agent Decision**: ${{ steps.auditor.outcome == 'success' ? '✅ APPROVED' : '❌ REJECTED' }}
+            
+            Check the Actions tab for the full "Trust Matrix" data report.
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
