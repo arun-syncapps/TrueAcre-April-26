@@ -232,7 +232,7 @@ export default function PostPropertyPage() {
                         <div className="space-y-2">
                           <label className="text-xs font-black uppercase tracking-widest text-slate-400">Marketing Title</label>
                           <Input 
-                            placeholder='e.g. "Premium 5 Acre Red Soil Plot"' 
+                            placeholder="e.g. &apos;Premium 5 Acre Red Soil Plot&apos;" 
                             value={form.title} 
                             onChange={e => updateForm("title", e.target.value)} 
                             className="h-14 border-2 border-slate-100 focus:border-primary/30 rounded-2xl text-lg font-bold" 

@@ -18,7 +18,7 @@ export default function WishlistPage() {
       <div className="flex justify-between items-start mb-6">
         <div>
           <h2 className="text-2xl font-bold tracking-tight text-slate-900">Saved Properties</h2>
-          <p className="text-sm text-slate-500 mt-1">Properties you've saved for comparison and later review.</p>
+          <p className="text-sm text-slate-500 mt-1">Properties you&apos;ve saved for comparison and later review.</p>
         </div>
         <Badge variant="outline" className="text-primary border-primary/30 bg-primary/5 px-3 py-1">
           {savedProperties.length} Saved
