@@ -1,17 +1,43 @@
+"use client";
+
+import { useState, useEffect } from "react";
 import Navbar from "@/components/Navbar";
 import FilterBar from "@/components/FilterBar";
 import PropertyCard from "@/components/PropertyCard";
 import MapPreview from "@/components/MapPreview";
-import { seedProperties, getVerifiedProperties, formatPrice } from "@/lib/seedData";
-import { ShieldCheck, Star, TrendingUp, Bell, MapPin } from "lucide-react";
+import { ShieldCheck, Star, TrendingUp, Bell, Loader2, AlertCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { track, EVENTS } from "@/lib/analytics";
 
 export default function SearchPage() {
-  const verifiedCount = getVerifiedProperties().length;
-  const mapProperties = seedProperties.map(p => ({
+  const [properties, setProperties] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    async function fetchProperties() {
+      try {
+        setLoading(true);
+        const res = await fetch("/api/properties");
+        if (!res.ok) throw new Error("Failed to fetch listings");
+        const data = await res.json();
+        setProperties(data);
+        track("search_completed" as any, { count: data.length });
+      } catch (err: any) {
+        setError(err.message);
+      } finally {
+        setLoading(false);
+      }
+    }
+    fetchProperties();
+  }, []);
+
+  const verifiedCount = properties.filter(p => p.verificationStatus === "APPROVED").length;
+  
+  const mapProperties = properties.map(p => ({
     ...p,
     coordinates: { lat: p.centerLat, lng: p.centerLng },
-    isTitleVerified: p.isTitleVerified,
+    isTitleVerified: p.verificationStatus === "APPROVED",
   }));
 
   return (
@@ -20,40 +46,77 @@ export default function SearchPage() {
       <FilterBar />
 
       <main className="flex-1 flex flex-col md:flex-row h-[calc(100vh-120px)] overflow-hidden">
+        {/* List View */}
         <div className="w-full md:w-1/2 flex flex-col overflow-y-auto bg-slate-50 pb-10">
-          <div className="p-4 md:p-6">
-            <div className="flex items-center gap-4 mb-5 bg-white border rounded-lg px-4 py-3">
-              <div className="flex items-center gap-2 text-xs text-slate-600"><ShieldCheck className="h-4 w-4 text-green-600" /><span><strong className="text-slate-900">{verifiedCount}</strong> Verified</span></div>
-              <div className="h-4 w-px bg-slate-200" />
-              <div className="flex items-center gap-2 text-xs text-slate-600"><Star className="h-4 w-4 text-amber-500" /><span><strong className="text-slate-900">4.8</strong> Avg Rating</span></div>
-              <div className="h-4 w-px bg-slate-200" />
-              <div className="flex items-center gap-2 text-xs text-slate-600"><TrendingUp className="h-4 w-4 text-primary" /><span><strong className="text-slate-900">+18%</strong> YoY</span></div>
+          <div className="p-4 md:p-8">
+            {/* Trust Badges Tier */}
+            <div className="flex flex-wrap items-center gap-3 mb-8">
+              <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-slate-500 bg-white border-2 border-slate-50 px-4 py-2 rounded-xl shadow-sm">
+                 <ShieldCheck className="h-4 w-4 text-emerald-600" />
+                 <span><strong className="text-slate-900">{verifiedCount}</strong> Legal Checks Approved</span>
+              </div>
+              <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-slate-500 bg-white border-2 border-slate-50 px-4 py-2 rounded-xl shadow-sm">
+                 <Star className="h-4 w-4 text-amber-500" />
+                 <span><strong className="text-slate-900">4.9</strong> High-Trust Rating</span>
+              </div>
             </div>
 
-            <h1 className="text-xl md:text-2xl font-bold text-slate-900 mb-1">Verified Farmlands Across India</h1>
-            <p className="text-slate-500 mb-6 text-sm">{seedProperties.length} premium agricultural plots across Telangana, AP, and Maharashtra.</p>
-
-            <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
-              {seedProperties.map((property) => (
-                <PropertyCard key={property.id} property={property} />
-              ))}
+            <div className="mb-10">
+               <h1 className="text-3xl font-black text-slate-900 tracking-tighter mb-2 uppercase">Verified Land Assets</h1>
+               <p className="text-slate-500 font-medium font-medium">Discover unique agricultural terrain with 100% legal audit trails.</p>
             </div>
 
-            <div className="mt-8 text-center p-6 bg-white border rounded-lg">
-              <Bell className="h-8 w-8 text-slate-300 mx-auto mb-3" />
-              <p className="text-slate-800 font-semibold mb-1">Can't find what you're looking for?</p>
-              <p className="text-sm text-slate-500 mb-4">Set up a location alert and we'll notify you when new listings match.</p>
-              <Button className="px-6 font-semibold">Create Location Alert</Button>
+            {loading ? (
+              <div className="flex flex-col items-center justify-center py-20 opacity-40">
+                <Loader2 className="h-10 w-10 animate-spin text-primary mb-4" />
+                <p className="text-xs font-black uppercase tracking-widest">Querying GIS Database...</p>
+              </div>
+            ) : error ? (
+              <div className="p-8 bg-red-50 border-2 border-red-100 rounded-[2rem] text-center">
+                 <AlertCircle className="h-10 w-10 text-red-500 mx-auto mb-4" />
+                 <h2 className="text-lg font-black text-slate-900 uppercase tracking-tight">Search Disrupted</h2>
+                 <p className="text-xs text-red-700 font-medium mt-1 leading-relaxed">Ensure your DATABASE_URL is correctly configured in the .env file to enable live listings.</p>
+                 <Button variant="outline" className="mt-6 border-red-200 text-red-700 font-black h-12 rounded-xl uppercase text-[10px] tracking-widest" onClick={() => window.location.reload()}>Retry Query</Button>
+              </div>
+            ) : properties.length === 0 ? (
+               <div className="text-center py-20 bg-white border-2 border-dashed border-slate-200 rounded-[3rem]">
+                  <MapPin className="h-12 w-12 text-slate-200 mx-auto mb-4" />
+                  <h3 className="text-xl font-black text-slate-900 uppercase">No active listings</h3>
+                  <p className="text-sm text-slate-500 font-medium mt-2">Check back soon for new legal audits in your area.</p>
+               </div>
+            ) : (
+              <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+                {properties.map((property) => (
+                  <PropertyCard key={property.id} property={property} />
+                ))}
+              </div>
+            )}
+
+            <div className="mt-12 bg-slate-900 text-white p-10 rounded-[2.5rem] relative overflow-hidden group shadow-2xl">
+              <div className="absolute top-0 right-0 p-8 opacity-10 group-hover:scale-110 transition-transform">
+                <Bell className="h-32 w-32" />
+              </div>
+              <div className="relative z-10">
+                <p className="text-[10px] font-black uppercase tracking-widest text-primary mb-2">Automated Discovery</p>
+                <h3 className="text-2xl font-black text-white leading-tight mb-4 uppercase tracking-tighter">Receive Priority Asset Alerts</h3>
+                <p className="text-sm text-slate-400 font-medium mb-8 max-w-sm">We&apos;ll notify you via WhatsApp the moment a new property in your target mandal passes the 15-year EC audit.</p>
+                <Button className="h-14 px-8 font-black bg-primary text-white rounded-2xl shadow-xl shadow-primary/30 uppercase tracking-widest text-[10px]">Setup Location Alert</Button>
+              </div>
             </div>
           </div>
         </div>
 
+        {/* Map View */}
         <div className="hidden md:flex flex-col md:w-1/2 bg-slate-200 border-l relative shrink-0 min-h-[calc(100vh-120px)]">
-          <div className="flex-1 w-full h-full relative">
-            <MapPreview properties={mapProperties as any} />
-          </div>
+           <MapPreview properties={mapProperties} />
         </div>
       </main>
     </div>
+  );
+}
+
+function MapPin(props: any) {
+  return (
+    <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
   );
 }

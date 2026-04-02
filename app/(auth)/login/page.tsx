@@ -42,7 +42,7 @@ export default function EnhancedLoginPage() {
         </div>
         
         <div className="relative z-10 space-y-8">
-          <h2 className="text-4xl font-bold leading-tight">Access India's most <span className="text-primary">trusted</span> farmland marketplace.</h2>
+          <h2 className="text-4xl font-bold leading-tight">Access India&apos;s most <span className="text-primary">trusted</span> farmland marketplace.</h2>
           <p className="text-lg text-slate-400 max-w-md">Every polygon verified. Every title checked. Join 50,000+ verified investors and farmers.</p>
           
           <div className="grid grid-cols-3 gap-4 pt-4">
@@ -158,11 +158,11 @@ export default function EnhancedLoginPage() {
           )}
 
           <p className="text-xs text-center text-slate-500 mt-6 leading-relaxed px-4">
-            By authenticating, you agree to TrueAcre's <Link href="/about" className="underline hover:text-primary">Terms of Service</Link> and <Link href="/about" className="underline hover:text-primary">Privacy Policy</Link>.
+            By authenticating, you agree to TrueAcre&apos;s <Link href="/about" className="underline hover:text-primary">Terms of Service</Link> and <Link href="/about" className="underline hover:text-primary">Privacy Policy</Link>.
           </p>
 
           <p className="text-center text-sm text-slate-500 mt-4 pt-4 border-t">
-            Don't have an account? <a href="/register" className="text-primary font-semibold hover:underline">Create one free</a>
+            Don&apos;t have an account? <a href="/register" className="text-primary font-semibold hover:underline">Create one free</a>
           </p>
         </div>
       </div>

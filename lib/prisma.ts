@@ -1,8 +1,15 @@
-// Prisma Client singleton for Next.js
-// When DATABASE_URL is configured and `npx prisma generate` has been run, replace with:
-//   import { PrismaClient } from "@prisma/client";
-//   const prisma = globalForPrisma.prisma || new PrismaClient();
+import { PrismaClient } from "@prisma/client";
 
-// Placeholder until DB is connected
-const prisma = {} as any;
+const prismaClientSingleton = () => {
+  return new PrismaClient();
+};
+
+declare global {
+  var prisma: undefined | ReturnType<typeof prismaClientSingleton>;
+}
+
+const prisma = globalThis.prisma ?? prismaClientSingleton();
+
 export default prisma;
+
+if (process.env.NODE_ENV !== "production") globalThis.prisma = prisma;

@@ -1,10 +1,10 @@
 import { AuthOptions } from "next-auth";
 import GoogleProvider from "next-auth/providers/google";
-// import { PrismaAdapter } from "@auth/prisma-adapter";
-// import prisma from "@/lib/prisma";
+import { PrismaAdapter } from "@auth/prisma-adapter";
+import prisma from "@/lib/prisma";
 
 export const authOptions: AuthOptions = {
-  // When DB is connected, uncomment: adapter: PrismaAdapter(prisma) as any,
+  adapter: PrismaAdapter(prisma) as any,
   providers: [
     GoogleProvider({
       clientId: process.env.GOOGLE_CLIENT_ID || "",
@@ -29,10 +29,12 @@ export const authOptions: AuthOptions = {
     },
     async jwt({ token, user, trigger, session }) {
       if (user) {
-        // When DB is connected, fetch role from prisma:
-        // const dbUser = await prisma.user.findUnique({ where: { id: user.id }, select: { role: true, isOnboarded: true } });
-        token.role = "BUYER";
-        token.isOnboarded = false;
+        const dbUser = await prisma.user.findUnique({ 
+          where: { id: user.id }, 
+          select: { role: true, isOnboarded: true } 
+        });
+        token.role = dbUser?.role || "BUYER";
+        token.isOnboarded = dbUser?.isOnboarded || false;
       }
       if (trigger === "update" && session) {
         token.role = session.role;
