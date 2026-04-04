@@ -8,6 +8,9 @@
       "maxDuration": 30
     }
   },
+  // Environment variable names required at runtime.
+  // These must be configured in the Vercel dashboard (Settings → Environment Variables).
+  // This list is documentation only - Vercel does not read it automatically.
   "env": [
     "DATABASE_URL",
     "NEXTAUTH_SECRET",

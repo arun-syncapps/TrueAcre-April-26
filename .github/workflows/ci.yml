@@ -67,8 +67,8 @@ jobs:
     permissions:
       contents: read
     env:
-      DATABASE_URL: ${{ secrets.DATABASE_URL || 'postgresql://user:pass@localhost:5432/trueacre' }}
-      NEXTAUTH_SECRET: ${{ secrets.NEXTAUTH_SECRET || 'ci-placeholder-secret-32chars-long' }}
+      DATABASE_URL: ${{ secrets.DATABASE_URL || 'PLACEHOLDER_DATABASE_URL_NOT_SET' }}
+      NEXTAUTH_SECRET: ${{ secrets.NEXTAUTH_SECRET || 'PLACEHOLDER_SECRET_NOT_SET_MUST_BE_32CHARS' }}
       NEXTAUTH_URL: "http://localhost:3000"
     steps:
       - uses: actions/checkout@v4
