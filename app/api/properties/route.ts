@@ -18,6 +18,10 @@ const VALID_WATER_SOURCES = Object.values(WaterSourceType) as string[];
 const VALID_ZONING_TYPES = Object.values(ZoningType) as string[];
 const VALID_TITLE_STATUSES = Object.values(TitleStatus) as string[];
 
+const PAGINATION_DEFAULT_LIMIT = 20;
+const PAGINATION_MAX_LIMIT = 50;
+const PAGINATION_MIN_PAGE = 1;
+
 export async function POST(req: Request) {
   try {
     const session = await getServerSession(authOptions);
@@ -62,19 +66,36 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "centerLng must be a valid longitude (-180 to 180)" }, { status: 400 });
     }
 
-    // --- Enum validation ---
-    const resolvedSoilType: SoilType =
-      soilType && VALID_SOIL_TYPES.includes(soilType) ? (soilType as SoilType) : SoilType.RED;
-    const resolvedWaterSource: WaterSourceType =
-      waterSource && VALID_WATER_SOURCES.includes(waterSource)
-        ? (waterSource as WaterSourceType)
-        : WaterSourceType.BOREWELL;
-    const resolvedZoning: ZoningType =
-      zoning && VALID_ZONING_TYPES.includes(zoning) ? (zoning as ZoningType) : ZoningType.AGRICULTURAL;
-    const resolvedTitleStatus: TitleStatus =
-      titleStatus && VALID_TITLE_STATUSES.includes(titleStatus)
-        ? (titleStatus as TitleStatus)
-        : TitleStatus.CLEAR;
+    // --- Enum validation --- reject unknown values so clients get immediate feedback
+    if (soilType && !VALID_SOIL_TYPES.includes(soilType)) {
+      return NextResponse.json(
+        { error: `soilType must be one of: ${VALID_SOIL_TYPES.join(", ")}` },
+        { status: 400 }
+      );
+    }
+    if (waterSource && !VALID_WATER_SOURCES.includes(waterSource)) {
+      return NextResponse.json(
+        { error: `waterSource must be one of: ${VALID_WATER_SOURCES.join(", ")}` },
+        { status: 400 }
+      );
+    }
+    if (zoning && !VALID_ZONING_TYPES.includes(zoning)) {
+      return NextResponse.json(
+        { error: `zoning must be one of: ${VALID_ZONING_TYPES.join(", ")}` },
+        { status: 400 }
+      );
+    }
+    if (titleStatus && !VALID_TITLE_STATUSES.includes(titleStatus)) {
+      return NextResponse.json(
+        { error: `titleStatus must be one of: ${VALID_TITLE_STATUSES.join(", ")}` },
+        { status: 400 }
+      );
+    }
+
+    const resolvedSoilType: SoilType = (soilType as SoilType) || SoilType.RED;
+    const resolvedWaterSource: WaterSourceType = (waterSource as WaterSourceType) || WaterSourceType.BOREWELL;
+    const resolvedZoning: ZoningType = (zoning as ZoningType) || ZoningType.AGRICULTURAL;
+    const resolvedTitleStatus: TitleStatus = (titleStatus as TitleStatus) || TitleStatus.CLEAR;
 
     const parsedPrice = parseFloat(price);
     const parsedAcreage = parseFloat(acreage);
@@ -133,8 +154,8 @@ export async function GET(req: Request) {
   try {
     const { searchParams } = new URL(req.url);
     const ownerId = searchParams.get("ownerId");
-    const page = Math.max(1, parseInt(searchParams.get("page") ?? "1", 10));
-    const limit = Math.min(50, Math.max(1, parseInt(searchParams.get("limit") ?? "20", 10)));
+    const page = Math.max(PAGINATION_MIN_PAGE, parseInt(searchParams.get("page") ?? "1", 10));
+    const limit = Math.min(PAGINATION_MAX_LIMIT, Math.max(1, parseInt(searchParams.get("limit") ?? String(PAGINATION_DEFAULT_LIMIT), 10)));
     const skip = (page - 1) * limit;
 
     const where = ownerId ? { ownerId } : { listingStatus: ListingStatus.ACTIVE };

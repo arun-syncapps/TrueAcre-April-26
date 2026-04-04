@@ -18,7 +18,7 @@ export default function RBACWrapper({ children, allowedRoles, fallbackRoute = "/
 
   React.useEffect(() => {
     if (status === "authenticated") {
-      const userRole = ((session?.user as { role?: Role } | undefined)?.role ?? "BUYER") as Role;
+      const userRole = (session?.user?.role ?? "BUYER") as Role;
       if (!allowedRoles.includes(userRole)) {
         router.replace(fallbackRoute);
       }

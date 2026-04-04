@@ -14,6 +14,13 @@ if (!process.env.NEXTAUTH_SECRET) {
   );
 }
 
+interface JWTCallbackParams {
+  token: JWT;
+  user?: { id: string };
+  trigger?: string;
+  session?: { role?: Role; isOnboarded?: boolean };
+}
+
 export const authOptions: AuthOptions = {
   // PrismaAdapter types are compatible; the cast keeps older @auth/prisma-adapter versions happy.
   adapter: PrismaAdapter(prisma) as any,
@@ -40,7 +47,7 @@ export const authOptions: AuthOptions = {
       }
       return session;
     },
-    async jwt({ token, user, trigger, session }: { token: JWT; user?: { id: string }; trigger?: string; session?: { role?: Role; isOnboarded?: boolean } }) {
+    async jwt({ token, user, trigger, session }: JWTCallbackParams) {
       if (user) {
         const dbUser = await prisma.user.findUnique({
           where: { id: user.id },

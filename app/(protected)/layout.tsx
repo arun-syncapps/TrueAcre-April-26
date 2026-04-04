@@ -4,13 +4,14 @@ import { LayoutDashboard, Heart, Search, Bell, Settings, LogOut, MapPin, FileTex
 import { useSession } from "next-auth/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Role } from "@prisma/client";
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   const { data: session } = useSession();
   const pathname = usePathname();
 
   const userName = session?.user?.name || "User";
-  const role = session?.user?.role ?? "BUYER";
+  const role = session?.user?.role ?? Role.BUYER;
 
   const navItems = [
     { href: "/dashboard/buyer", label: "Dashboard", icon: LayoutDashboard, roles: ["BUYER"] },
