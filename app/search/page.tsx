@@ -5,12 +5,13 @@ import Navbar from "@/components/Navbar";
 import FilterBar from "@/components/FilterBar";
 import PropertyCard from "@/components/PropertyCard";
 import MapPreview from "@/components/MapPreview";
-import { ShieldCheck, Star, TrendingUp, Bell, Loader2, AlertCircle } from "lucide-react";
+import { ShieldCheck, Star, TrendingUp, Bell, Loader2, AlertCircle, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { track, EVENTS } from "@/lib/analytics";
+import type { PropertySummary, MapProperty } from "@/types/property";
 
 export default function SearchPage() {
-  const [properties, setProperties] = useState<any[]>([]);
+  const [properties, setProperties] = useState<PropertySummary[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -21,10 +22,12 @@ export default function SearchPage() {
         const res = await fetch("/api/properties");
         if (!res.ok) throw new Error("Failed to fetch listings");
         const data = await res.json();
-        setProperties(data);
-        track("search_completed" as any, { count: data.length });
-      } catch (err: any) {
-        setError(err.message);
+        // API now returns { properties, pagination }; fall back gracefully for backwards compat.
+        const list: PropertySummary[] = Array.isArray(data) ? data : (data.properties ?? []);
+        setProperties(list);
+        track("search_completed" as Parameters<typeof track>[0], { count: list.length });
+      } catch (err: unknown) {
+        setError(err instanceof Error ? err.message : "Unknown error");
       } finally {
         setLoading(false);
       }
@@ -33,8 +36,8 @@ export default function SearchPage() {
   }, []);
 
   const verifiedCount = properties.filter(p => p.verificationStatus === "APPROVED").length;
-  
-  const mapProperties = properties.map(p => ({
+
+  const mapProperties: MapProperty[] = properties.map(p => ({
     ...p,
     coordinates: { lat: p.centerLat, lng: p.centerLng },
     isTitleVerified: p.verificationStatus === "APPROVED",
@@ -112,11 +115,5 @@ export default function SearchPage() {
         </div>
       </main>
     </div>
-  );
-}
-
-function MapPin(props: any) {
-  return (
-    <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
   );
 }

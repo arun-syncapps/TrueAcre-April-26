@@ -3,7 +3,20 @@ import { getServerSession } from "next-auth/next";
 import { authOptions } from "@/lib/auth";
 import prisma from "@/lib/prisma";
 import slugify from "slugify";
-import { ListingStatus, VerificationStatus, ZoningType, SoilType, WaterSourceType, TitleStatus } from "@prisma/client";
+import {
+  ListingStatus,
+  VerificationStatus,
+  ZoningType,
+  SoilType,
+  WaterSourceType,
+  TitleStatus,
+} from "@prisma/client";
+import { isPositiveNumber, sanitizeString } from "@/lib/security";
+
+const VALID_SOIL_TYPES = Object.values(SoilType) as string[];
+const VALID_WATER_SOURCES = Object.values(WaterSourceType) as string[];
+const VALID_ZONING_TYPES = Object.values(ZoningType) as string[];
+const VALID_TITLE_STATUSES = Object.values(TitleStatus) as string[];
 
 export async function POST(req: Request) {
   try {
@@ -14,55 +27,105 @@ export async function POST(req: Request) {
     }
 
     const body = await req.json();
-    const { 
-      title, description, price, acreage, soilType, waterSource, 
-      zoning, titleStatus, centerLat, centerLng, nearestTownName,
-      locationName 
+    const {
+      title,
+      description,
+      price,
+      acreage,
+      soilType,
+      waterSource,
+      zoning,
+      titleStatus,
+      centerLat,
+      centerLng,
+      nearestTownName,
+      locationName,
     } = body;
 
-    // 1. Find or create location
+    // --- Required field validation ---
+    if (!title || typeof title !== "string" || !title.trim()) {
+      return NextResponse.json({ error: "title is required" }, { status: 400 });
+    }
+    if (!description || typeof description !== "string" || !description.trim()) {
+      return NextResponse.json({ error: "description is required" }, { status: 400 });
+    }
+    if (!isPositiveNumber(price)) {
+      return NextResponse.json({ error: "price must be a positive number" }, { status: 400 });
+    }
+    if (!isPositiveNumber(acreage)) {
+      return NextResponse.json({ error: "acreage must be a positive number" }, { status: 400 });
+    }
+    if (!isPositiveNumber(centerLat) && centerLat !== 0) {
+      return NextResponse.json({ error: "centerLat must be a valid number" }, { status: 400 });
+    }
+    if (!isPositiveNumber(centerLng) && centerLng !== 0) {
+      return NextResponse.json({ error: "centerLng must be a valid number" }, { status: 400 });
+    }
+
+    // --- Enum validation ---
+    const resolvedSoilType: SoilType =
+      soilType && VALID_SOIL_TYPES.includes(soilType) ? (soilType as SoilType) : SoilType.RED;
+    const resolvedWaterSource: WaterSourceType =
+      waterSource && VALID_WATER_SOURCES.includes(waterSource)
+        ? (waterSource as WaterSourceType)
+        : WaterSourceType.BOREWELL;
+    const resolvedZoning: ZoningType =
+      zoning && VALID_ZONING_TYPES.includes(zoning) ? (zoning as ZoningType) : ZoningType.AGRICULTURAL;
+    const resolvedTitleStatus: TitleStatus =
+      titleStatus && VALID_TITLE_STATUSES.includes(titleStatus)
+        ? (titleStatus as TitleStatus)
+        : TitleStatus.CLEAR;
+
+    const parsedPrice = parseFloat(price);
+    const parsedAcreage = parseFloat(acreage);
+
+    // 1. Find or create location (upsert to avoid duplicates)
+    const resolvedLocationName = sanitizeString(locationName || nearestTownName || "Vikarabad");
+    const locationSlug = slugify(resolvedLocationName, { lower: true, strict: true });
+
     let location = await prisma.location.findFirst({
-      where: { name: locationName || nearestTownName || "Vikarabad" }
+      where: { slug: locationSlug },
     });
 
     if (!location) {
       location = await prisma.location.create({
         data: {
-          name: locationName || nearestTownName || "Vikarabad",
-          slug: slugify(locationName || nearestTownName || "Vikarabad", { lower: true }),
+          name: resolvedLocationName,
+          slug: locationSlug,
           state: "Telangana",
           type: "VILLAGE",
-        }
+        },
       });
     }
 
     // 2. Create Property
     const property = await prisma.property.create({
       data: {
-        title,
-        slug: `${slugify(title, { lower: true })}-${Date.now()}`,
-        description,
-        price: parseFloat(price),
-        acreage: parseFloat(acreage),
-        pricePerAcre: parseFloat(price) / parseFloat(acreage),
-        soilType: (soilType as SoilType) || SoilType.RED,
-        waterSource: (waterSource as WaterSourceType) || WaterSourceType.BOREWELL,
-        zoning: (zoning as ZoningType) || ZoningType.AGRICULTURAL,
-        titleStatus: (titleStatus as TitleStatus) || TitleStatus.CLEAR,
+        title: sanitizeString(title),
+        slug: `${slugify(title, { lower: true, strict: true })}-${Date.now()}`,
+        description: sanitizeString(description),
+        price: parsedPrice,
+        acreage: parsedAcreage,
+        pricePerAcre: parsedPrice / parsedAcreage,
+        soilType: resolvedSoilType,
+        waterSource: resolvedWaterSource,
+        zoning: resolvedZoning,
+        titleStatus: resolvedTitleStatus,
         centerLat: parseFloat(centerLat),
         centerLng: parseFloat(centerLng),
-        nearestTownName,
+        nearestTownName: nearestTownName ? sanitizeString(nearestTownName) : null,
         listingStatus: ListingStatus.DRAFT,
         verificationStatus: VerificationStatus.PENDING,
-        ownerId: (session.user as any).id,
+        ownerId: (session.user as { id: string }).id,
         locationId: location.id,
-      }
+      },
     });
 
     return NextResponse.json({ success: true, property });
-  } catch (error: any) {
+  } catch (error: unknown) {
+    const message = error instanceof Error ? error.message : "Failed to list property";
     console.error("Property Creation Error:", error);
-    return NextResponse.json({ error: error.message || "Failed to list property" }, { status: 500 });
+    return NextResponse.json({ error: message }, { status: 500 });
   }
 }
 
@@ -70,15 +133,34 @@ export async function GET(req: Request) {
   try {
     const { searchParams } = new URL(req.url);
     const ownerId = searchParams.get("ownerId");
+    const page = Math.max(1, parseInt(searchParams.get("page") ?? "1", 10));
+    const limit = Math.min(50, Math.max(1, parseInt(searchParams.get("limit") ?? "20", 10)));
+    const skip = (page - 1) * limit;
 
-    const properties = await prisma.property.findMany({
-      where: ownerId ? { ownerId } : { listingStatus: "ACTIVE" },
-      include: { location: true },
-      orderBy: { createdAt: "desc" },
+    const where = ownerId ? { ownerId } : { listingStatus: ListingStatus.ACTIVE };
+
+    const [properties, total] = await Promise.all([
+      prisma.property.findMany({
+        where,
+        include: { location: true },
+        orderBy: { createdAt: "desc" },
+        take: limit,
+        skip,
+      }),
+      prisma.property.count({ where }),
+    ]);
+
+    return NextResponse.json({
+      properties,
+      pagination: {
+        page,
+        limit,
+        total,
+        totalPages: Math.ceil(total / limit),
+      },
     });
-
-    return NextResponse.json(properties);
-  } catch (error: any) {
+  } catch (error: unknown) {
+    console.error("Property Fetch Error:", error);
     return NextResponse.json({ error: "Failed to fetch properties" }, { status: 500 });
   }
 }

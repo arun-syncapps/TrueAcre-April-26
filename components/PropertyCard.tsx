@@ -2,12 +2,13 @@
 
 import { Card, CardContent } from "./ui/card";
 import { Badge } from "./ui/badge";
-import { ShieldCheck, MapPin, Droplet, Heart, Trees, TrendingUp, Info } from "lucide-react";
+import { ShieldCheck, MapPin, Droplet, Heart, Trees, TrendingUp, ArrowRight } from "lucide-react";
 import { track, EVENTS } from "@/lib/analytics";
 import Link from "next/link";
 import { useState } from "react";
+import type { PropertySummary } from "@/types/property";
 
-export default function PropertyCard({ property }: { property: any }) {
+export default function PropertyCard({ property }: { property: PropertySummary }) {
   const [isSaved, setIsSaved] = useState(false);
 
   const handleSave = (e: React.MouseEvent) => {
@@ -28,7 +29,7 @@ export default function PropertyCard({ property }: { property: any }) {
     style: 'currency',
     currency: 'INR',
     maximumFractionDigits: 0,
-  }).format(property.pricePerAcre || (property.price / property.acreage));
+  }).format(property.pricePerAcre ?? (property.price / property.acreage));
 
   const isVerified = property.verificationStatus === "APPROVED";
 
@@ -99,11 +100,5 @@ export default function PropertyCard({ property }: { property: any }) {
         </CardContent>
       </Card>
     </Link>
-  );
-}
-
-function ArrowRight(props: any) {
-  return (
-    <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
   );
 }
