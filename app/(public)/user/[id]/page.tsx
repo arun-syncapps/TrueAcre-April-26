@@ -1,4 +1,5 @@
 import { seedUsers, getUserById, getPropertiesByOwner, getLeadsByAgent, formatPrice, seedLocations } from "@/lib/seedData";
+import type { PropertySummary, MapProperty } from "@/types/property";
 import { notFound } from "next/navigation";
 import PropertyCard from "@/components/PropertyCard";
 import MapPreview from "@/components/MapPreview";
@@ -9,8 +10,9 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ShieldCheck, Star, Calendar, TrendingUp, Award, MapPin, Mail, Phone, Lock, MessageCircle, CheckCircle, BarChart3 } from "lucide-react";
 
-export default function PublicUserProfilePage({ params }: { params: { id: string } }) {
-  const user = getUserById(params.id);
+export default async function PublicUserProfilePage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const user = getUserById(id);
   if (!user) return notFound();
 
   const inventory = getPropertiesByOwner(user.id);
@@ -90,7 +92,7 @@ export default function PublicUserProfilePage({ params }: { params: { id: string
           <section>
             <h2 className="text-xl font-bold text-slate-900 mb-4">Active Property Map</h2>
             <div className="h-[400px] rounded-xl overflow-hidden border shadow-sm">
-              <MapPreview properties={mapProperties as any} />
+              <MapPreview properties={mapProperties as unknown as MapProperty[]} />
             </div>
           </section>
         )}
@@ -105,7 +107,7 @@ export default function PublicUserProfilePage({ params }: { params: { id: string
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
             {inventory.map(prop => (
-              <PropertyCard key={prop.id} property={prop as any} />
+              <PropertyCard key={prop.id} property={prop as unknown as PropertySummary} />
             ))}
           </div>
         </section>

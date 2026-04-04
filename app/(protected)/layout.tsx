@@ -4,13 +4,14 @@ import { LayoutDashboard, Heart, Search, Bell, Settings, LogOut, MapPin, FileTex
 import { useSession } from "next-auth/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Role } from "@prisma/client";
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   const { data: session } = useSession();
   const pathname = usePathname();
 
   const userName = session?.user?.name || "User";
-  const role = ((session?.user as any)?.role as string) || "BUYER";
+  const role = session?.user?.role ?? Role.BUYER;
 
   const navItems = [
     { href: "/dashboard/buyer", label: "Dashboard", icon: LayoutDashboard, roles: ["BUYER"] },
@@ -23,9 +24,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     { href: "/admin", label: "Admin Panel", icon: Settings, roles: ["SUPER_ADMIN", "VERIFIER"] },
   ];
 
-  // In dev, show all nav items; in prod, filter by role
-  const isDev = process.env.NODE_ENV === "development";
-  const visibleItems = isDev ? navItems : navItems.filter(item => item.roles.includes(role));
+  const visibleItems = navItems.filter(item => item.roles.includes(role));
 
   return (
     <div className="flex h-screen bg-slate-50 font-sans overflow-hidden">

@@ -148,7 +148,7 @@ export default function AdminVerificationPage() {
                       <div className="mt-8 pt-6 border-t border-slate-200 flex flex-col md:flex-row gap-4 items-center justify-between">
                         <div className="flex items-center gap-2 text-xs text-slate-500 italic">
                           <AlertTriangle className="h-3.5 w-3.5 text-amber-500" />
-                          Final verification will trigger "TrueAcre Verified" badge.
+                          Final verification will trigger &quot;TrueAcre Verified&quot; badge.
                         </div>
                         <div className="flex gap-3 w-full md:w-auto">
                           <Button variant="outline" className="flex-1 md:flex-none border-red-200 text-red-600 hover:bg-red-50 hover:text-red-700">Flag listing</Button>

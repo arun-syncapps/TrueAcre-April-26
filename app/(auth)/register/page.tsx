@@ -97,7 +97,7 @@ export default function RegisterPage() {
         </div>
 
         <div className="relative z-10 space-y-6">
-          <h2 className="text-3xl font-bold leading-tight">Join India's most <span className="text-primary">trusted</span> farmland community.</h2>
+          <h2 className="text-3xl font-bold leading-tight">Join India&apos;s most <span className="text-primary">trusted</span> farmland community.</h2>
           <p className="text-slate-400">Set up your account in 3 simple steps.</p>
 
           {/* Step Indicator */}

@@ -1,1 +1,21 @@
-export default {  // ... other configurations  async headers() {    return [      {        key: 'Content-Security-Policy',        value: "default-src 'self'; script-src 'none';"      },      {        key: 'X-Content-Type-Options',        value: 'nosniff'      },      {        key: 'X-Frame-Options',        value: 'DENY'      },      {        key: 'X-XSS-Protection',        value: '1; mode=block'      }    ];  },  async rewrites() {    return [{ source: '/api/:path*', destination: 'https://api.mybackend.com/:path*' }];  },  // Other production-ready settings ...};
+/** @type {import('next').NextConfig} */
+const nextConfig = {
+  // Enable React strict mode for better development warnings
+  reactStrictMode: true,
+
+  // Image optimization configuration
+  images: {
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "lh3.googleusercontent.com",
+      },
+      {
+        protocol: "https",
+        hostname: "*.googleusercontent.com",
+      },
+    ],
+  },
+};
+
+export default nextConfig;

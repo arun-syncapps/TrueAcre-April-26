@@ -27,6 +27,7 @@ async function getProperty(idOrSlug: string) {
     include: {
       location: true,
       owner: true,
+      media: { orderBy: { sortOrder: "asc" } },
     }
   });
   return property;
@@ -34,8 +35,9 @@ async function getProperty(idOrSlug: string) {
 
 // ROICalculator is now integrated into LeadCenter.tsx
 
-export default async function PropertyDetailPage({ params }: { params: { id: string } }) {
-  const property = await getProperty(params.id);
+export default async function PropertyDetailPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const property = await getProperty(id);
   if (!property) notFound();
 
   const similar = await prisma.property.findMany({
@@ -101,7 +103,7 @@ export default async function PropertyDetailPage({ params }: { params: { id: str
           <div>
             <p className="text-5xl font-black text-slate-900 tracking-tighter leading-none">₹{(property.price / 10000000).toFixed(2)}<span className="text-2xl ml-1 uppercase">Cr</span></p>
             <div className="flex items-center gap-3 mt-2">
-               <p className="text-xs font-black text-slate-400 uppercase tracking-widest">₹{(property.pricePerAcre / 100000).toFixed(1)}L / Acre</p>
+               <p className="text-xs font-black text-slate-400 uppercase tracking-widest">₹{((property.pricePerAcre ?? 0) / 100000).toFixed(1)}L / Acre</p>
                <span className="h-1 w-1 bg-slate-300 rounded-full" />
                <p className="text-xs font-black text-emerald-600 uppercase tracking-widest">Clear Title Status</p>
             </div>
@@ -140,7 +142,7 @@ export default async function PropertyDetailPage({ params }: { params: { id: str
                             {[
                                 { name: "Pattadar Passbook", status: "VERIFIED" },
                                 { name: "Encumbrance Certificate", status: "VERIFIED" },
-                                { name: "Village Map Boundary", status: property.boundary ? "VERIFIED" : "PENDING" },
+                                { name: "Village Map Boundary", status: "PENDING" },
                                 { name: "Title Deed Audit", status: "VERIFIED" },
                             ].map(doc => (
                                 <div key={doc.name} className="flex items-center justify-between py-3 border-b border-white/5 group hover:bg-white/5 px-2 transition-colors">

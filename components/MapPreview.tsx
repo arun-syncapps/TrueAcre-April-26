@@ -6,6 +6,7 @@ import { GOOGLE_MAPS_CONFIG } from '@/lib/mapConfig';
 import { track, EVENTS } from '@/lib/analytics';
 import { ShieldCheck, Droplet, ExternalLink, MapPin } from 'lucide-react';
 import Link from 'next/link';
+import type { MapProperty } from '@/types/property';
 
 const containerStyle = { width: '100%', height: '100%' };
 const defaultCenter = { lat: 17.3850, lng: 78.4867 };
@@ -17,14 +18,21 @@ const mapStyles = [
   { featureType: "landscape.natural", stylers: [{ color: "#e8f5e9" }] },
 ];
 
-export default function MapPreview({ properties, center, zoom = 9, singleProperty = false }: any) {
+interface MapPreviewProps {
+  properties: MapProperty[];
+  center?: { lat: number; lng: number };
+  zoom?: number;
+  singleProperty?: boolean;
+}
+
+export default function MapPreview({ properties, center, zoom = 9, singleProperty = false }: MapPreviewProps) {
   const { isLoaded, loadError } = useJsApiLoader(GOOGLE_MAPS_CONFIG);
-  const [selectedPin, setSelectedPin] = useState<any>(null);
+  const [selectedPin, setSelectedPin] = useState<MapProperty | null>(null);
 
   const onLoad = useCallback((map: google.maps.Map) => {
     if (properties && properties.length > 1) {
       const bounds = new window.google.maps.LatLngBounds();
-      properties.forEach((p: any) => p.coordinates && bounds.extend(p.coordinates));
+      properties.forEach((p) => p.coordinates && bounds.extend(p.coordinates));
       map.fitBounds(bounds, 60);
     }
   }, [properties]);
@@ -78,7 +86,7 @@ export default function MapPreview({ properties, center, zoom = 9, singlePropert
         styles: mapStyles,
       }}
     >
-      {properties?.map((prop: any) => prop.coordinates && (
+      {properties?.map((prop) => prop.coordinates && (
         <MarkerF
           key={prop.id}
           position={prop.coordinates}
@@ -104,7 +112,7 @@ export default function MapPreview({ properties, center, zoom = 9, singlePropert
           onCloseClick={() => setSelectedPin(null)}
         >
           <div className="p-0 max-w-[240px] font-sans rounded-2xl overflow-hidden bg-white shadow-2xl">
-            <img src={selectedPin.image || "https://images.unsplash.com/photo-1500382017468-9049fed747ef"} alt="" className="w-full h-32 object-cover" />
+            <img src="https://images.unsplash.com/photo-1500382017468-9049fed747ef" alt="" className="w-full h-32 object-cover" />
             <div className="p-4">
                 <h4 className="font-black text-slate-900 leading-tight uppercase tracking-tight text-sm mb-1">{selectedPin.title}</h4>
                 <p className="text-[10px] font-black text-primary uppercase tracking-widest mb-3">₹{(selectedPin.price / 10000000 || 0).toFixed(1)}Cr</p>

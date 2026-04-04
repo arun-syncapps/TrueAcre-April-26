@@ -50,7 +50,7 @@ export default async function HomePage() {
                <div className="h-8 w-8 rounded-full bg-primary flex items-center justify-center">
                   <ShieldCheck className="h-4 w-4 text-white shadow-lg" />
                </div>
-               <span className="text-[10px] sm:text-[11px] font-black uppercase tracking-[0.2em] text-slate-300">India's Highly-Vetted Agriculture Marketplace</span>
+               <span className="text-[10px] sm:text-[11px] font-black uppercase tracking-[0.2em] text-slate-300">India&apos;s Highly-Vetted Agriculture Marketplace</span>
             </div>
 
             <h1 className="text-6xl md:text-8xl font-black leading-[0.9] tracking-tighter uppercase italic">

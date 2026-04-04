@@ -15,7 +15,7 @@ export default function OTPVerificationPage() {
         </div>
 
         <h1 className="text-2xl font-bold mb-2 text-slate-900">Secure Verification</h1>
-        <p className="text-sm text-slate-500 mb-8 max-w-xs mx-auto">We've sent a 6-digit confirmation code to your email. Enter it below to proceed.</p>
+        <p className="text-sm text-slate-500 mb-8 max-w-xs mx-auto">We&apos;ve sent a 6-digit confirmation code to your email. Enter it below to proceed.</p>
 
         <form className="space-y-6">
           <div className="flex justify-center gap-2 mb-2">
@@ -38,7 +38,7 @@ export default function OTPVerificationPage() {
           </Button>
 
           <div className="pt-4 border-t border-slate-100 flex justify-between items-center text-sm font-medium">
-             <span className="text-slate-500">Didn't receive the code?</span>
+             <span className="text-slate-500">Didn&apos;t receive the code?</span>
              <Button variant="link" className="text-primary p-0 h-auto">Resend Email</Button>
           </div>
         </form>

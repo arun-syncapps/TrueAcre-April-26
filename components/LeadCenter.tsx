@@ -11,8 +11,10 @@ import {
 } from "lucide-react";
 import { track } from "@/lib/analytics";
 
+import type { PropertySummary } from "@/types/property";
+
 interface LeadCenterProps {
-  property: any;
+  property: PropertySummary;
 }
 
 export default function LeadCenter({ property }: LeadCenterProps) {
