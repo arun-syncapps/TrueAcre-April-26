@@ -1,10 +1,10 @@
+/// <reference path="../types/next-auth.d.ts" />
 import { AuthOptions } from "next-auth";
 import { JWT } from "next-auth/jwt";
 import GoogleProvider from "next-auth/providers/google";
 import { PrismaAdapter } from "@auth/prisma-adapter";
 import prisma from "@/lib/prisma";
 import { Role } from "@prisma/client";
-import "@/types/next-auth";
 
 // Fail fast at startup — never fall back to a hardcoded secret.
 if (!process.env.NEXTAUTH_SECRET) {
