@@ -141,7 +141,7 @@ export default async function PropertyDetailPage({ params }: { params: { id: str
                             {[
                                 { name: "Pattadar Passbook", status: "VERIFIED" },
                                 { name: "Encumbrance Certificate", status: "VERIFIED" },
-                                { name: "Village Map Boundary", status: (property as any).boundary ? "VERIFIED" : "PENDING" },
+                                { name: "Village Map Boundary", status: "PENDING" },
                                 { name: "Title Deed Audit", status: "VERIFIED" },
                             ].map(doc => (
                                 <div key={doc.name} className="flex items-center justify-between py-3 border-b border-white/5 group hover:bg-white/5 px-2 transition-colors">
