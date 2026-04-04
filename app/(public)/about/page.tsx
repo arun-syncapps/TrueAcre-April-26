@@ -52,7 +52,7 @@ export default function AboutPage() {
             <p className="text-primary font-semibold text-sm uppercase tracking-widest mb-3">Our Mission</p>
             <h2 className="text-3xl font-bold text-slate-900 mb-6 leading-tight">Making every acre of India transparent and accessible.</h2>
             <p className="text-slate-600 leading-relaxed mb-6">
-              India's farmland market has historically been opaque—with unclear titles, unverified boundaries, and limited data. TrueAcre is changing that by bringing institutional-grade due diligence to every plot.
+              India&apos;s farmland market has historically been opaque—with unclear titles, unverified boundaries, and limited data. TrueAcre is changing that by bringing institutional-grade due diligence to every plot.
             </p>
             <ul className="space-y-3">
               {[
@@ -217,7 +217,7 @@ export default function AboutPage() {
         <div className="max-w-5xl mx-auto grid md:grid-cols-4 gap-8 text-sm">
           <div>
             <p className="text-white font-bold text-lg mb-3 flex items-center gap-2"><MapPin className="h-5 w-5 text-primary" /> TrueAcre</p>
-            <p className="leading-relaxed">India's most trusted farmland marketplace with GIS verification.</p>
+            <p className="leading-relaxed">India&apos;s most trusted farmland marketplace with GIS verification.</p>
           </div>
           <div>
             <p className="text-white font-semibold mb-3">Explore</p>

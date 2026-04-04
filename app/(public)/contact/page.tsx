@@ -12,8 +12,8 @@ export default function ContactPage() {
       <div className="max-w-6xl mx-auto px-4 py-16">
         <div className="text-center mb-12">
           <p className="text-primary font-semibold text-sm uppercase tracking-widest mb-3">Get in Touch</p>
-          <h1 className="text-4xl font-bold text-slate-900 mb-4">We'd love to hear from you</h1>
-          <p className="text-slate-500 max-w-xl mx-auto">Whether you're a buyer, seller, or agent — our team is here to help you navigate India's farmland market.</p>
+          <h1 className="text-4xl font-bold text-slate-900 mb-4">We&apos;d love to hear from you</h1>
+          <p className="text-slate-500 max-w-xl mx-auto">Whether you&apos;re a buyer, seller, or agent — our team is here to help you navigate India&apos;s farmland market.</p>
         </div>
 
         <div className="grid md:grid-cols-3 gap-6 mb-12">
