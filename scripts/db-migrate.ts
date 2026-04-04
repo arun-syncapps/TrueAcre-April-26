@@ -14,7 +14,7 @@ function run(command: string): void {
   execSync(command, { stdio: "inherit" });
 }
 
-async function main(): Promise<void> {
+function main(): void {
   console.log("🗄️  Running database migrations...\n");
 
   if (!process.env.DATABASE_URL) {

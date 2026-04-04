@@ -8,7 +8,14 @@
  */
 export function sanitizeString(value: unknown): string {
   if (typeof value !== "string") return "";
-  return value.replace(/<[^>]*>/g, "").trim();
+  // Repeatedly remove tags until none remain, handling nested/malformed markup
+  let result = value;
+  let previous: string;
+  do {
+    previous = result;
+    result = result.replace(/<[^>]*>/g, "");
+  } while (result !== previous);
+  return result.trim();
 }
 
 /**

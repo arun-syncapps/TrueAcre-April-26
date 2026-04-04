@@ -11,6 +11,10 @@ describe("sanitizeString", () => {
     expect(sanitizeString("<script>alert(1)</script>Hello")).toBe("Hello");
   });
 
+  it("strips nested/malformed tags that could bypass a single-pass regex", () => {
+    expect(sanitizeString("<<script>>alert(1)<</script>>")).toBe("alert(1)");
+  });
+
   it("trims whitespace", () => {
     expect(sanitizeString("  hello  ")).toBe("hello");
   });

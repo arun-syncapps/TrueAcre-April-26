@@ -36,11 +36,14 @@ function write(level: LogLevel, message: string, meta?: Record<string, unknown>)
   } else {
     const prefix = `[${entry.timestamp}] [${level.toUpperCase()}]`;
     if (level === "error") {
-      console.error(prefix, message, meta ?? "");
+      if (meta) console.error(prefix, message, meta);
+      else console.error(prefix, message);
     } else if (level === "warn") {
-      console.warn(prefix, message, meta ?? "");
+      if (meta) console.warn(prefix, message, meta);
+      else console.warn(prefix, message);
     } else {
-      console.log(prefix, message, meta ?? "");
+      if (meta) console.log(prefix, message, meta);
+      else console.log(prefix, message);
     }
   }
 }
