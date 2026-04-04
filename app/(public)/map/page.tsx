@@ -1,4 +1,5 @@
 import { seedProperties } from "@/lib/seedData";
+import type { MapProperty } from "@/types/property";
 import MapPreview from "@/components/MapPreview";
 import Navbar from "@/components/Navbar";
 import { Card } from "@/components/ui/card";
@@ -59,7 +60,7 @@ export default function FullMapViewPage() {
         {/* The Map */}
         <div className="flex-1 w-full h-full">
           <MapPreview 
-            properties={mapProperties as any} 
+            properties={mapProperties as unknown as MapProperty[]} 
             center={center} 
             zoom={9} 
           />

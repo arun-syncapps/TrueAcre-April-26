@@ -1,4 +1,5 @@
 import { seedLocations, getLocationBySlug, getPropertiesByLocation, formatPrice, formatPricePerAcre as fmtPPA } from "@/lib/seedData";
+import type { PropertySummary, MapProperty } from "@/types/property";
 import { notFound } from "next/navigation";
 import PropertyCard from "@/components/PropertyCard";
 import MapPreview from "@/components/MapPreview";
@@ -107,7 +108,7 @@ function renderLocationPage(location: typeof seedLocations[0]) {
           <h2 className="text-xl font-bold text-slate-900 mb-4">Regional Property Map</h2>
           <div className="h-[450px] rounded-xl overflow-hidden border shadow-sm relative">
             <MapPreview
-              properties={mapProperties as any}
+              properties={mapProperties as unknown as MapProperty[]}
               center={{ lat: location.centerLat, lng: location.centerLng }}
               zoom={10}
             />
@@ -128,7 +129,7 @@ function renderLocationPage(location: typeof seedLocations[0]) {
           </div>
           {allProperties.length > 0 ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-              {allProperties.map(prop => <PropertyCard key={prop.id} property={prop as any} />)}
+              {allProperties.map(prop => <PropertyCard key={prop.id} property={prop as unknown as PropertySummary} />)}
             </div>
           ) : (
             <Card><CardContent className="p-10 text-center text-slate-500">

@@ -1,9 +1,10 @@
-import { AuthOptions, Session, User } from "next-auth";
+import { AuthOptions } from "next-auth";
 import { JWT } from "next-auth/jwt";
 import GoogleProvider from "next-auth/providers/google";
 import { PrismaAdapter } from "@auth/prisma-adapter";
 import prisma from "@/lib/prisma";
 import { Role } from "@prisma/client";
+import "@/types/next-auth";
 
 // Fail fast at startup — never fall back to a hardcoded secret.
 if (!process.env.NEXTAUTH_SECRET) {
@@ -31,18 +32,15 @@ export const authOptions: AuthOptions = {
     strategy: "jwt",
   },
   callbacks: {
-    async session({ session, token }: { session: Session; token: JWT }) {
+    async session({ session, token }) {
       if (session.user) {
-        (session.user as Session["user"] & { id: string; role: Role; isOnboarded: boolean }).id =
-          token.sub ?? "";
-        (session.user as Session["user"] & { role: Role }).role =
-          (token.role as Role) ?? Role.BUYER;
-        (session.user as Session["user"] & { isOnboarded: boolean }).isOnboarded =
-          (token.isOnboarded as boolean) ?? false;
+        session.user.id = token.sub ?? "";
+        session.user.role = (token.role as Role) ?? Role.BUYER;
+        session.user.isOnboarded = (token.isOnboarded as boolean) ?? false;
       }
       return session;
     },
-    async jwt({ token, user, trigger, session }: { token: JWT; user?: User; trigger?: string; session?: { role?: Role; isOnboarded?: boolean } }) {
+    async jwt({ token, user, trigger, session }: { token: JWT; user?: { id: string }; trigger?: string; session?: { role?: Role; isOnboarded?: boolean } }) {
       if (user) {
         const dbUser = await prisma.user.findUnique({
           where: { id: user.id },

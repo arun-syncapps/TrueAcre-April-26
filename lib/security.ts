@@ -40,6 +40,22 @@ export function isPositiveNumber(value: unknown): boolean {
 }
 
 /**
+ * Validate that a value is a valid latitude (-90 to 90).
+ */
+export function isValidLatitude(value: unknown): boolean {
+  const num = Number(value);
+  return isFinite(num) && num >= -90 && num <= 90;
+}
+
+/**
+ * Validate that a value is a valid longitude (-180 to 180).
+ */
+export function isValidLongitude(value: unknown): boolean {
+  const num = Number(value);
+  return isFinite(num) && num >= -180 && num <= 180;
+}
+
+/**
  * Validate an email address format.
  */
 export function isValidEmail(value: unknown): boolean {

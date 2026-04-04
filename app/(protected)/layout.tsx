@@ -10,7 +10,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const pathname = usePathname();
 
   const userName = session?.user?.name || "User";
-  const role = ((session?.user as any)?.role as string) || "BUYER";
+  const role = session?.user?.role ?? "BUYER";
 
   const navItems = [
     { href: "/dashboard/buyer", label: "Dashboard", icon: LayoutDashboard, roles: ["BUYER"] },
@@ -23,9 +23,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     { href: "/admin", label: "Admin Panel", icon: Settings, roles: ["SUPER_ADMIN", "VERIFIER"] },
   ];
 
-  // In dev, show all nav items; in prod, filter by role
-  const isDev = process.env.NODE_ENV === "development";
-  const visibleItems = isDev ? navItems : navItems.filter(item => item.roles.includes(role));
+  const visibleItems = navItems.filter(item => item.roles.includes(role));
 
   return (
     <div className="flex h-screen bg-slate-50 font-sans overflow-hidden">

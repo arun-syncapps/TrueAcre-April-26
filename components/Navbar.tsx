@@ -105,12 +105,12 @@ export default function Navbar() {
                     <Link href="/user/profile" className="flex items-center gap-2.5 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">
                       <User className="h-4 w-4" /> My Profile
                     </Link>
-                    {(session.user as any).role === "SUPER_ADMIN" && (
+                    {session.user.role === "SUPER_ADMIN" && (
                       <Link href="/admin" className="flex items-center gap-2.5 px-4 py-2 text-sm text-indigo-600 font-bold hover:bg-indigo-50">
                         <ShieldCheck className="h-4 w-4" /> Admin Panel
                       </Link>
                     )}
-                    <Link href={`/dashboard/${(session.user as any).role?.toLowerCase() || 'buyer'}`} className="flex items-center gap-2.5 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">
+                    <Link href={`/dashboard/${session.user.role?.toLowerCase() || 'buyer'}`} className="flex items-center gap-2.5 px-4 py-2 text-sm text-slate-700 hover:bg-slate-50">
                       <Heart className="h-4 w-4" /> Dashboard
                     </Link>
                     <div className="border-t mt-1 pt-1">

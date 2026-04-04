@@ -11,7 +11,7 @@ import {
   WaterSourceType,
   TitleStatus,
 } from "@prisma/client";
-import { isPositiveNumber, sanitizeString } from "@/lib/security";
+import { isPositiveNumber, sanitizeString, isValidLatitude, isValidLongitude } from "@/lib/security";
 
 const VALID_SOIL_TYPES = Object.values(SoilType) as string[];
 const VALID_WATER_SOURCES = Object.values(WaterSourceType) as string[];
@@ -55,11 +55,11 @@ export async function POST(req: Request) {
     if (!isPositiveNumber(acreage)) {
       return NextResponse.json({ error: "acreage must be a positive number" }, { status: 400 });
     }
-    if (!isPositiveNumber(centerLat) && centerLat !== 0) {
-      return NextResponse.json({ error: "centerLat must be a valid number" }, { status: 400 });
+    if (!isValidLatitude(centerLat)) {
+      return NextResponse.json({ error: "centerLat must be a valid latitude (-90 to 90)" }, { status: 400 });
     }
-    if (!isPositiveNumber(centerLng) && centerLng !== 0) {
-      return NextResponse.json({ error: "centerLng must be a valid number" }, { status: 400 });
+    if (!isValidLongitude(centerLng)) {
+      return NextResponse.json({ error: "centerLng must be a valid longitude (-180 to 180)" }, { status: 400 });
     }
 
     // --- Enum validation ---
@@ -116,7 +116,7 @@ export async function POST(req: Request) {
         nearestTownName: nearestTownName ? sanitizeString(nearestTownName) : null,
         listingStatus: ListingStatus.DRAFT,
         verificationStatus: VerificationStatus.PENDING,
-        ownerId: (session.user as { id: string }).id,
+        ownerId: session.user.id,
         locationId: location.id,
       },
     });
