@@ -8,12 +8,19 @@
  */
 export function sanitizeString(value: unknown): string {
   if (typeof value !== "string") return "";
-  // Repeatedly remove tags until none remain, handling nested/malformed markup
-  let result = value;
+  // First, strip entire dangerous-tag blocks including their content.
+  // The negative lookbehind (?<!<) ensures we don't match tags embedded in
+  // double-bracket sequences like <<script>>, which are handled in the next step.
+  let result = value.replace(
+    /(?<!<)<(script|style|iframe|noscript|object|embed)\b[^>]*>[\s\S]*?<\/\1>/gi,
+    ""
+  );
+  // Then repeatedly strip remaining tags (including malformed double-bracket tags like <<script>>)
+  // until no tag-like patterns remain
   let previous: string;
   do {
     previous = result;
-    result = result.replace(/<[^>]*>/g, "");
+    result = result.replace(/<+[^>]*>+/g, "");
   } while (result !== previous);
   return result.trim();
 }
