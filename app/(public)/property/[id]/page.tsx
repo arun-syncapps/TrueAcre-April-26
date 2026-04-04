@@ -35,8 +35,9 @@ async function getProperty(idOrSlug: string) {
 
 // ROICalculator is now integrated into LeadCenter.tsx
 
-export default async function PropertyDetailPage({ params }: { params: { id: string } }) {
-  const property = await getProperty(params.id);
+export default async function PropertyDetailPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const property = await getProperty(id);
   if (!property) notFound();
 
   const similar = await prisma.property.findMany({

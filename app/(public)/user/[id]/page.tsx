@@ -10,8 +10,9 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ShieldCheck, Star, Calendar, TrendingUp, Award, MapPin, Mail, Phone, Lock, MessageCircle, CheckCircle, BarChart3 } from "lucide-react";
 
-export default function PublicUserProfilePage({ params }: { params: { id: string } }) {
-  const user = getUserById(params.id);
+export default async function PublicUserProfilePage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const user = getUserById(id);
   if (!user) return notFound();
 
   const inventory = getPropertiesByOwner(user.id);

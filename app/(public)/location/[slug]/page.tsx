@@ -11,11 +11,12 @@ import { Badge } from "@/components/ui/badge";
 import { MapPin, TrendingUp, Droplets, Mountain, Leaf, BarChart3, ArrowRight, Thermometer, Sprout } from "lucide-react";
 import Link from "next/link";
 
-export default function LocationProfilePage({ params }: { params: { slug: string } }) {
-  const location = getLocationBySlug(params.slug);
+export default async function LocationProfilePage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const location = getLocationBySlug(slug);
   if (!location) {
     // Fallback — try partial match for backwards compatibility
-    const fallback = seedLocations.find(l => l.slug.includes(params.slug) || l.name.toLowerCase().includes(params.slug));
+    const fallback = seedLocations.find(l => l.slug.includes(slug) || l.name.toLowerCase().includes(slug));
     if (!fallback) return notFound();
     return renderLocationPage(fallback);
   }
