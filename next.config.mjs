@@ -1,17 +1,1 @@
-/** @type {import('next').NextConfig} */
-const nextConfig = {
-  typescript: {
-    // !! WARN !!
-    // Dangerously allow production builds to successfully complete even if
-    // your project has type errors.
-    // !! WARN !!
-    ignoreBuildErrors: true,
-  },
-  eslint: {
-    // Warning: This allows production builds to successfully complete even if
-    // your project has ESLint errors.
-    ignoreDuringBuilds: true,
-  },
-};
-
-export default nextConfig;
+export default {  // ... other configurations  async headers() {    return [      {        key: 'Content-Security-Policy',        value: "default-src 'self'; script-src 'none';"      },      {        key: 'X-Content-Type-Options',        value: 'nosniff'      },      {        key: 'X-Frame-Options',        value: 'DENY'      },      {        key: 'X-XSS-Protection',        value: '1; mode=block'      }    ];  },  async rewrites() {    return [{ source: '/api/:path*', destination: 'https://api.mybackend.com/:path*' }];  },  // Other production-ready settings ...};
