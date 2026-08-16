@@ -1,109 +1,121 @@
 "use client";
 
-import { Card, CardContent } from "./ui/card";
-import { Badge } from "./ui/badge";
-import { ShieldCheck, MapPin, Droplet, Heart, Trees, TrendingUp, Info } from "lucide-react";
-import { track, EVENTS } from "@/lib/analytics";
+import { 
+  MapPin, ShieldCheck, Droplet, Trees, 
+  Heart, TrendingUp, MessageCircle, ExternalLink, 
+  CheckCircle, Map
+} from "lucide-react";
+import { Button } from "./ui/button";
 import Link from "next/link";
-import { useState } from "react";
+import { Badge } from "./ui/badge";
+import { Card, CardContent } from "./ui/card";
 
-export default function PropertyCard({ property }: { property: any }) {
-  const [isSaved, setIsSaved] = useState(false);
-
-  const handleSave = (e: React.MouseEvent) => {
-    e.preventDefault();
-    e.stopPropagation();
-    setIsSaved(!isSaved);
-    track(EVENTS.PROPERTY_SAVED, { propertyId: property.id, saved: !isSaved });
+interface PropertyCardProps {
+  property: {
+    id: string;
+    title: string;
+    slug?: string;
+    price: number;
+    acreage: number;
+    location: { name: string; slug?: string };
+    waterSource?: string;
+    soilType?: string;
+    media?: { url: string }[];
+    image?: string;
+    verificationStatus?: string;
+    owner?: {
+      name: string;
+      image?: string;
+      id: string;
+    };
+    description?: string;
+    isWishlisted?: boolean;
   };
+}
 
-  const locationName = property.location?.name || property.nearestTownName || "Vikarabad";
-  const formattedPrice = new Intl.NumberFormat('en-IN', {
-    style: 'currency',
-    currency: 'INR',
-    maximumFractionDigits: 0,
-  }).format(property.price);
-
-  const pricePerAcre = new Intl.NumberFormat('en-IN', {
-    style: 'currency',
-    currency: 'INR',
-    maximumFractionDigits: 0,
-  }).format(property.pricePerAcre || (property.price / property.acreage));
-
+export default function PropertyCard({ property }: PropertyCardProps) {
   const isVerified = property.verificationStatus === "APPROVED";
 
   return (
-    <Link href={`/property/${property.slug || property.id}`} onClick={() => track(EVENTS.PROPERTY_VIEWED, { propertyId: property.id })}>
-      <Card className="group overflow-hidden cursor-pointer hover:shadow-2xl transition-all duration-500 border-2 border-slate-100 hover:border-primary/20 rounded-[2rem] bg-white h-full relative">
-        <div className="relative h-56 w-full bg-slate-100 overflow-hidden">
-          <Badge variant="secondary" className="absolute top-4 left-4 z-10 font-black bg-slate-900 border-none text-white shadow-xl text-xs py-2 px-4 rounded-xl">
-            {formattedPrice}
-          </Badge>
-          
-          {isVerified && (
-            <Badge className="absolute top-4 right-14 z-10 bg-emerald-600 hover:bg-emerald-700 text-white shadow-xl gap-1.5 font-black uppercase text-[9px] tracking-widest py-2 px-3 rounded-xl border-none">
-              <ShieldCheck className="h-3 w-3" /> 100% Legal
-            </Badge>
-          )}
-
-          <button onClick={handleSave} className="absolute top-4 right-4 z-10 w-10 h-10 rounded-xl bg-white/90 backdrop-blur-md flex items-center justify-center hover:bg-white transition-all shadow-lg group-hover:scale-110 active:scale-95">
-            <Heart className={`h-5 w-5 transition-colors ${isSaved ? "fill-red-500 text-red-500" : "text-slate-400"}`} />
-          </button>
-          
+    <Card className="group relative overflow-hidden bg-white border-slate-200/60 shadow-sm hover:shadow-xl transition-all duration-500 rounded-2xl cursor-pointer active:scale-[0.98] border-[0.5px]">
+      
+      {/* Search Result Image Node (Airbnb Compact Ratio) */}
+      <div className="relative aspect-[4/3] overflow-hidden leading-none bg-slate-100">
+        <Link href={`/property/${property.id}`}>
           <img 
-            src={`https://images.unsplash.com/photo-1500382017468-9049fed747ef?q=80&w=800&auto=format&fit=crop`} 
-            alt={property.title}
-            className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+            src={property.media?.[0]?.url || property.image || "https://images.unsplash.com/photo-1500382017468-9049fed747ef?q=80&w=600"} 
+            alt={property.title} 
+            className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" 
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-slate-900/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
+          <div className="absolute inset-0 bg-black/5 group-hover:bg-transparent transition-colors" />
+        </Link>
+        
+        <div className="absolute top-3 left-3 flex gap-1.5">
+           {isVerified && (
+             <Badge className="bg-emerald-500 text-white border-none px-2 py-0.5 font-bold text-[9px] uppercase tracking-wider rounded-md flex items-center gap-1 shadow-sm">
+                <ShieldCheck className="h-3 w-3" /> Vetted
+             </Badge>
+           )}
         </div>
 
-        <CardContent className="p-6">
-          <div className="flex flex-col gap-2">
-            <div className="flex items-center justify-between">
-              <p className="text-[10px] font-black uppercase tracking-widest text-primary flex items-center gap-1.5">
-                <TrendingUp className="h-3 w-3" /> High ROI Asset
+        <button className="absolute top-3 right-3 h-8 w-8 rounded-full bg-white/60 backdrop-blur-md border border-white/20 flex items-center justify-center text-slate-900 hover:bg-white hover:text-red-500 transition-all shadow-sm">
+           <Heart className={`h-3.5 w-3.5 ${property.isWishlisted ? 'fill-red-500 text-red-500' : ''}`} />
+        </button>
+      </div>
+
+      <CardContent className="p-3.5 space-y-2.5">
+        <div className="flex justify-between items-start gap-2">
+           <div className="space-y-0.5 flex-1 min-w-0">
+              <Link href={`/property/${property.id}`}>
+                <h3 className="text-[13px] font-bold text-slate-900 tracking-tight leading-tight hover:text-primary transition-colors truncate">
+                   {property.title}
+                </h3>
+              </Link>
+              <div className="flex items-center gap-1 text-[9px] font-bold text-slate-400 uppercase tracking-widest opacity-70 leading-none">
+                <MapPin className="h-2.5 w-2.5" /> {property.location?.name || "Market District"}
+              </div>
+           </div>
+           <div className="text-right shrink-0">
+              <p className="text-sm font-black text-slate-900 tracking-tighter leading-none italic">
+                 ₹{(property.price / 10000000).toFixed(1)} Cr
               </p>
-              <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">{property.zoning || "AGRICULTURAL"}</p>
-            </div>
+           </div>
+        </div>
 
-            <h3 className="font-black text-slate-900 leading-tight text-lg line-clamp-1 group-hover:text-primary transition-colors tracking-tight uppercase">{property.title}</h3>
-            
-            <div className="flex items-center gap-3 mt-1">
-               <p className="text-xs text-slate-500 font-bold flex items-center gap-1.5 uppercase tracking-tight">
-                  <MapPin className="h-3.5 w-3.5 text-primary" /> {locationName}
-               </p>
-               <div className="h-1 w-1 bg-slate-300 rounded-full" />
-               <p className="text-xs text-slate-500 font-bold uppercase tracking-tight">{property.acreage} Acres</p>
-            </div>
+        {/* Compact Analytical Strip */}
+        <div className="flex items-center gap-3 py-2 border-y border-slate-50">
+           {[
+             { val: `${property.acreage} ac`, icon: TrendingUp },
+             { val: property.soilType || "Red", icon: Droplet },
+             { val: property.waterSource || "Bore", icon: Map },
+           ].map((spec, i) => (
+             <div key={i} className="flex items-center gap-1.5">
+                <spec.icon className="h-2.5 w-2.5 text-primary opacity-40" />
+                <span className="text-[9px] font-bold text-slate-500 uppercase tracking-wider">{spec.val}</span>
+             </div>
+           ))}
+        </div>
 
-            <div className="flex flex-wrap items-center text-[10px] font-black text-slate-400 gap-4 mt-4 uppercase tracking-widest">
-              <span className="flex items-center gap-1.5 bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-100">
-                <Droplet className="h-3 w-3 text-blue-500" /> {property.waterSource?.replace("_", " ") || "BOREWELL"}
-              </span>
-              <span className="flex items-center gap-1.5 bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-100">
-                <Trees className="h-3 w-3 text-emerald-600" /> {property.soilType?.replace("_", " ") || "RED"}
-              </span>
-            </div>
-
-            <div className="flex items-center justify-between mt-6 pt-5 border-t border-slate-100">
-              <div className="flex flex-col">
-                <p className="text-[12px] font-black text-slate-900 uppercase tracking-tighter">{pricePerAcre} / acre</p>
-                <p className="text-[9px] text-slate-400 font-black uppercase tracking-widest mt-0.5">{property.titleStatus || "CLEAR"} Title</p>
+        {/* LinkedIn Identity Footer (Compact) */}
+        <div className="flex items-center justify-between pt-1">
+           <div className="flex items-center gap-2">
+              <div className="h-6 w-6 rounded-md bg-slate-100 border border-slate-200 overflow-hidden">
+                 <img src={property.owner?.image || "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=32"} className="h-full w-full object-cover" alt="" />
               </div>
-              <div className="h-10 w-10 bg-slate-50 rounded-xl flex items-center justify-center group-hover:bg-primary transition-colors">
-                <ArrowRight className="h-4 w-4 text-slate-400 group-hover:text-white transition-colors" />
-              </div>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-    </Link>
-  );
-}
-
-function ArrowRight(props: any) {
-  return (
-    <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+              <p className="text-[9px] font-bold text-slate-900 tracking-tight leading-none uppercase">{property.owner?.name?.split(' ')[0] || "Agent"}</p>
+           </div>
+           <div className="flex gap-2">
+              <Button variant="ghost" size="icon" className="h-7 w-7 rounded-md hover:bg-slate-50 text-slate-400">
+                 <MessageCircle className="h-3.5 w-3.5" />
+              </Button>
+              <Link href={`/property/${property.id}`}>
+                 <Button className="h-7 px-3 bg-slate-900 text-white hover:bg-primary transition-all text-[9px] font-bold uppercase tracking-widest rounded-md border-none flex gap-1.5">
+                    Intel <ExternalLink className="h-2.5 w-2.5 opacity-50" />
+                 </Button>
+              </Link>
+           </div>
+        </div>
+      </CardContent>
+    </Card>
   );
 }

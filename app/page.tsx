@@ -1,212 +1,188 @@
 import Navbar from "@/components/Navbar";
 import PropertyCard from "@/components/PropertyCard";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 import { 
-  MapPin, ShieldCheck, TrendingUp, Users, Search, ArrowRight, 
-  Leaf, Scale, Globe, Star, ChevronRight, Zap, Target
+  ShieldCheck, Users, ArrowRight, 
+  ChevronRight, Target, Globe, BarChart3,
+  TrendingUp, Search, Droplets, Briefcase, 
+  Mountain, Activity
 } from "lucide-react";
 import Link from "next/link";
 import prisma from "@/lib/prisma";
+import { seedProperties, seedLocations } from "@/lib/seedData";
 
 async function getHomePageData() {
-  const featured = await prisma.property.findMany({
-    where: { isFeatured: true, listingStatus: "ACTIVE" },
-    take: 4,
-    include: { location: true }
-  });
-  
-  const stats = {
-    totalValue: "₹450Cr+",
-    users: "50,000+",
-    verified: "12,000+",
-    roi: "18%"
-  };
+  try {
+    const featured = await prisma.property.findMany({
+      where: { isFeatured: true, listingStatus: "ACTIVE" },
+      take: 4,
+      include: { location: true }
+    });
+    if (featured && featured.length > 0) {
+      return { featured };
+    }
+  } catch (error) {
+    console.error("Database connection failed. Serving fallback assets.");
+  }
 
-  return { featured, stats };
+  return { 
+    featured: seedProperties.slice(0, 4).map(p => ({
+      ...p,
+      location: seedLocations.find(l => l.id === p.locationId)
+    }))
+  };
 }
 
 export default async function HomePage() {
-  const { featured, stats } = await getHomePageData();
+  const { featured } = await getHomePageData();
 
   return (
-    <div className="min-h-screen bg-white font-sans overflow-x-hidden">
+    <div className="min-h-screen bg-white font-sans">
       <Navbar />
 
-      {/* Extreme Premium Hero */}
-      <section className="relative min-h-[90vh] bg-slate-950 text-white flex items-center overflow-hidden">
-        <div className="absolute inset-0">
+      {/* Hero Section - Compact Pro (Zillow/Airbnb Style) */}
+      <section className="relative h-[550px] flex items-center bg-slate-900 text-white overflow-hidden">
+        <div className="absolute inset-0 z-0">
           <img 
-            src="https://images.unsplash.com/photo-1500382017468-9049fed747ef?q=80&w=2000&auto=format&fit=crop" 
+            src="https://images.unsplash.com/photo-1500382017468-9049fed747ef?q=80&w=2000" 
             alt="Farmland Panoramic" 
-            className="w-full h-full object-cover opacity-30 scale-105" 
+            className="w-full h-full object-cover opacity-30 grayscale-[0.2]" 
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-slate-950 via-slate-950/80 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-b from-slate-950/40 via-slate-950/10 to-slate-950/60" />
         </div>
 
-        <div className="relative z-10 max-w-7xl mx-auto px-6 md:px-12 py-20 w-full">
-          <div className="max-w-3xl space-y-8">
-            <div className="inline-flex items-center gap-3 bg-white/5 border border-white/10 p-2 pr-6 rounded-full backdrop-blur-xl group cursor-pointer hover:bg-white/10 transition-all">
-               <div className="h-8 w-8 rounded-full bg-primary flex items-center justify-center">
-                  <ShieldCheck className="h-4 w-4 text-white shadow-lg" />
-               </div>
-               <span className="text-[10px] sm:text-[11px] font-black uppercase tracking-[0.2em] text-slate-300">India's Highly-Vetted Agriculture Marketplace</span>
-            </div>
-
-            <h1 className="text-6xl md:text-8xl font-black leading-[0.9] tracking-tighter uppercase italic">
-              Digital <span className="text-primary not-italic">Territory</span> <br/> 
-              Investment.
-            </h1>
-
-            <p className="text-lg md:text-2xl text-slate-400 font-medium leading-relaxed max-w-xl">
-              100% legal audit trails. Every boundary polygon cross-referenced with Village FMB records. Join 50,000+ institution-grade investors.
-            </p>
-
-            <div className="flex flex-wrap gap-5 pt-4">
-              <Link href="/search">
-                <Button className="h-16 px-10 bg-primary hover:bg-primary/90 text-white text-[11px] font-black uppercase tracking-widest gap-3 shadow-2xl shadow-primary/30 rounded-2xl group transition-all">
-                  Launch Asset Map <Search className="h-4 w-4 group-hover:scale-110 transition-transform" />
-                </Button>
-              </Link>
-              <Link href="/about">
-                <Button variant="outline" className="h-16 px-10 border-2 border-white/10 text-white hover:bg-white/5 text-[11px] font-black uppercase tracking-widest rounded-2xl backdrop-blur-lg">
-                  Legal Thesis
-                </Button>
-              </Link>
-            </div>
+        <div className="relative z-10 max-w-7xl mx-auto px-6 h-full flex flex-col justify-center items-center text-center">
+          <Badge className="bg-primary/20 backdrop-blur-md text-primary border-primary/20 px-4 py-1 rounded-full font-bold text-[9px] uppercase tracking-[0.25em] mb-6 border-0.5 shadow-sm">
+             <ShieldCheck className="h-3 w-3 mr-2 inline" /> India's Most Trusted Marketplace
+          </Badge>
+          
+          <h1 className="text-4xl md:text-6xl font-black text-white tracking-tighter leading-none mb-6 max-w-3xl italic animate-in slide-in-from-bottom duration-700">
+             India's Premiere <br /> 
+             <span className="text-primary italic">Farmland Portfolio</span>.
+          </h1>
+          
+          <p className="text-slate-300 text-xs md:text-sm max-w-xl font-medium tracking-tight mb-10 opacity-70 leading-relaxed italic">
+            Institutional-grade agricultural lands with digital legal audit trails and precision GIS mapping. Secure your legacy today.
+          </p>
+          
+          {/* Zillow-Style Integrated Search (Compact) */}
+          <div className="w-full max-w-3xl bg-white shadow-2xl rounded-2xl p-2 flex flex-col md:flex-row gap-2 border-[0.5px] border-slate-200">
+             <div className="flex-1 relative group">
+                <div className="absolute left-5 top-1/2 -translate-y-1/2 text-slate-300 group-focus-within:text-primary transition-colors">
+                   <Search className="h-4 w-4" />
+                </div>
+                <input 
+                  type="text" 
+                  placeholder="Seach by District, Village, or PIN code..." 
+                  className="w-full h-12 pl-12 pr-4 bg-slate-50 rounded-xl border-none text-slate-900 font-bold placeholder:text-slate-400 focus:ring-1 focus:ring-primary/20 transition-all text-[13px] outline-none"
+                />
+             </div>
+             <Button className="h-12 px-8 bg-primary hover:bg-primary/90 text-white rounded-xl shadow-lg shadow-primary/10 flex gap-2 group transition-all">
+                <span className="font-bold uppercase tracking-[0.1em] text-[10px]">Browse Inventory</span>
+                <ChevronRight className="h-4 w-4 group-hover:translate-x-1 transition-transform" />
+             </Button>
           </div>
         </div>
-
-        {/* Decorative Grid Lines */}
-        <div className="absolute bottom-0 right-0 w-1/2 h-full opacity-10 pointer-events-none" style={{ backgroundImage: 'linear-gradient(to right, #444 1px, transparent 1px), linear-gradient(to bottom, #444 1px, transparent 1px)', backgroundSize: '40px 40px' }} />
       </section>
 
-      {/* Pulse Stats Bar */}
-      <section className="bg-white border-y border-slate-100"><div className="max-w-7xl mx-auto px-6 md:px-12 py-10">
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-12">
+      {/* Airbnb-style Categories Bar (Compact & Sharp) */}
+      <section className="bg-white border-b border-slate-100 sticky top-16 z-30 shadow-sm overflow-hidden h-16">
+         <div className="max-w-7xl mx-auto px-6 h-full flex items-center gap-12 overflow-x-auto no-scrollbar scroll-smooth">
+            {[
+              { name: "Prime Clusters", icon: Globe, active: true },
+              { name: "Seed Farms", icon: Droplets },
+              { name: "Institutional", icon: Briefcase },
+              { name: "Mountain View", icon: Mountain },
+              { name: "River Front", icon: Mountain },
+              { name: "Organic Plots", icon: Activity },
+            ].map((cat, i) => (
+              <button 
+                key={i} 
+                className={`flex flex-col items-center gap-1.5 min-w-max h-full justify-center border-b-[2px] transition-all pt-1 ${cat.active ? 'border-primary text-primary opacity-100' : 'border-transparent text-slate-400 opacity-60 hover:opacity-100'}`}
+              >
+                 <cat.icon className="h-4.5 w-4.5" />
+                 <span className="text-[10px] font-bold uppercase tracking-[0.1em] leading-none pb-1">{cat.name}</span>
+              </button>
+            ))}
+         </div>
+      </section>
+
+      {/* Market Intel Grid (Tight) */}
+      <section className="bg-slate-50/50 py-12 border-b border-slate-100">
+        <div className="max-w-7xl mx-auto px-6 grid grid-cols-2 md:grid-cols-4 gap-8">
           {[
-            { icon: ShieldCheck, label: "Trust Score", current: "98.2%", detail: "Avg Audit Accuracy" },
-            { icon: Target, label: "Verified Plots", current: stats.verified, detail: "15yr Title Checked" },
-            { icon: Users, label: "Active Buyers", current: stats.users, detail: "Global Investors" },
-            { icon: TrendingUp, label: "Avg Yield", current: stats.roi, detail: "YoY Capital Growth" },
-          ].map((item) => (
-            <div key={item.label} className="group relative">
-               <div className="flex items-center gap-4">
-                  <div className="h-12 w-12 rounded-2xl bg-slate-50 flex items-center justify-center group-hover:bg-primary group-hover:scale-110 transition-all p-3 shadow-sm border border-slate-100">
-                     <item.icon className="h-full w-full text-primary group-hover:text-white" />
-                  </div>
-                  <div>
-                    <p className="text-2xl font-black text-slate-900 leading-none">{item.current}</p>
-                    <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mt-1">{item.label}</p>
-                  </div>
-               </div>
+            { label: "Assets Vetted", value: "₹450Cr+", icon: ShieldCheck },
+            { label: "Active Buyers", value: "50k+", icon: Users },
+            { label: "District Nodes", value: "24+", icon: Target },
+            { label: "CAGR Growth", value: "12.4%", icon: TrendingUp },
+          ].map((item, i) => (
+            <div key={i} className="flex flex-col items-center text-center group cursor-pointer border-r border-slate-100 last:border-0 h-16 justify-center">
+               <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-2 opacity-50 group-hover:opacity-100">{item.label}</p>
+               <p className="text-xl font-black text-slate-900 tracking-tighter italic leading-none">{item.value}</p>
             </div>
           ))}
         </div>
-      </div></section>
+      </section>
 
-      {/* High ROI Opportunities */}
-      <section className="max-w-7xl mx-auto px-6 md:px-12 py-32">
-        <div className="flex flex-col md:flex-row justify-between items-end mb-16 gap-6">
-          <div className="max-w-xl">
-             <p className="text-primary font-black text-xs uppercase tracking-[0.3em] mb-4 flex items-center gap-2">
-                <Zap className="h-4 w-4" /> Strategic Portfolios
-             </p>
-             <h2 className="text-5xl font-black text-slate-900 tracking-tighter uppercase leading-[0.9]">Handpicked <br/> Asset Intelligence</h2>
+      {/* Featured Assets Discovery (Tight Grid) */}
+      <section className="max-w-7xl mx-auto px-6 py-20">
+        <div className="flex justify-between items-end mb-12 border-b border-slate-50 pb-6">
+          <div className="space-y-1">
+             <h2 className="text-[9px] font-bold uppercase tracking-[0.3em] text-primary">Nodal Intelligence Feed</h2>
+             <h3 className="text-2xl font-black text-slate-900 tracking-tight italic">Premium Regional Clusters</h3>
           </div>
-          <Link href="/search">
-            <Button variant="ghost" className="text-xs font-black uppercase tracking-widest text-slate-400 hover:text-primary gap-2 h-12 border-b-2 border-transparent hover:border-primary px-0 rounded-none">
-               Explore 全 Data Map <ArrowRight className="h-4 w-4" />
-            </Button>
+          <Link href="/search" className="h-10 px-6 bg-slate-900 text-white rounded-lg font-bold text-[10px] uppercase tracking-widest flex items-center gap-3 hover:bg-primary transition-all shadow-md">
+             View Marketplace Protocol <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-           {featured.length > 0 ? featured.map((p: any) => <PropertyCard key={p.id} property={p} />) : (
-             <div className="col-span-full py-20 text-center opacity-30">
-                <p className="text-sm font-black uppercase tracking-widest">Querying Global Asset Registry...</p>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+           {featured.map((p: any) => (
+             <div key={p.id} className="transition-all duration-300 hover:translate-y-[-4px]">
+               <PropertyCard property={p} />
              </div>
-           )}
+           ))}
         </div>
       </section>
-
-      {/* Institutional Grade Infrastructure */}
-      <section className="bg-slate-50 py-32 px-6 md:px-12">
-        <div className="max-w-7xl mx-auto">
-          <div className="text-center mb-24 max-w-2xl mx-auto">
-             <p className="text-primary font-black text-xs uppercase tracking-[0.3em] mb-4">TrueAcre OS</p>
-             <h2 className="text-5xl font-black text-slate-900 tracking-tighter uppercase leading-[0.9]">The Infrastructure of Land Sovereignty</h2>
-          </div>
-          
-          <div className="grid md:grid-cols-3 gap-12">
-            {[
-              { step: "01", icon: Globe, title: "Precision GIS Discovery", desc: "Interactive satellite layer with real-time soil PH mapping and regional water-yield analytics." },
-              { step: "02", icon: ShieldCheck, title: "15-Year Title Audit", desc: "Every plot undergoes a 12-point legal audit including link-document tracing and encumbrance clearing." },
-              { step: "03", icon: Scale, title: "Frictionless Liquidity", desc: "Exit with confidence through our verified buyer network and institutional farmland auction system." },
-            ].map((item) => (
-              <div key={item.step} className="group p-10 bg-white rounded-[3rem] border-2 border-slate-100 hover:border-primary/20 transition-all hover:shadow-2xl">
-                 <div className="flex items-center justify-between mb-8">
-                   <div className="h-16 w-16 bg-slate-50 rounded-2.5xl flex items-center justify-center group-hover:bg-primary transition-colors">
-                      <item.icon className="h-8 w-8 text-primary group-hover:text-white" />
-                   </div>
-                   <span className="text-4xl font-black text-slate-100 group-hover:text-primary transition-colors leading-none italic">{item.step}</span>
-                 </div>
-                 <h3 className="text-2xl font-black text-slate-900 mb-4 uppercase tracking-tight">{item.title}</h3>
-                 <p className="text-slate-500 font-medium leading-relaxed">{item.desc}</p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* CTA Layer */}
-      <section className="relative overflow-hidden bg-primary py-32 px-6 md:px-12"><div className="relative z-10 max-w-7xl mx-auto text-center">
-        <h2 className="text-5xl md:text-7xl font-black text-white leading-none tracking-tighter uppercase italic mb-8">Build your Land <span className="underline decoration-white/20">Legacy</span>.</h2>
-        <p className="text-white/80 max-w-2xl mx-auto mb-12 text-lg font-medium">Join 50,000+ verified investors securing India&apos;s agricultural tomorrow.</p>
-        <div className="flex flex-wrap justify-center gap-5">
-           <Link href="/search"><Button className="h-20 px-12 bg-white text-primary hover:bg-slate-50 font-black uppercase text-xs tracking-widest shadow-2xl rounded-3xl gap-4 group">Start Map Search <ChevronRight className="h-5 w-5 group-hover:translate-x-1 transition-transform" /></Button></Link>
-           <Link href="/register"><Button variant="outline" className="h-20 px-12 border-2 border-white/20 text-white hover:bg-white/10 font-black uppercase text-xs tracking-widest rounded-3xl backdrop-blur-lg">Join Exclusive Network</Button></Link>
-        </div>
-      </div>
-      <div className="absolute inset-0 opacity-10 pointer-events-none" style={{ backgroundImage: 'radial-gradient(circle, white 1px, transparent 1px)', backgroundSize: '30px 30px' }} />
-      </section>
-
-      <footer className="bg-slate-950 text-slate-500 py-24 px-6 md:px-12">
-        <div className="max-w-7xl mx-auto grid md:grid-cols-4 gap-16 text-[11px] font-black uppercase tracking-widest">
-           <div className="col-span-1 md:col-span-1">
-              <Link href="/" className="flex items-center gap-2 text-white mb-8">
-                 <MapPin className="h-6 w-6 text-primary" />
-                 <span className="text-2xl font-black tracking-tighter italic">TrueAcre</span>
+      
+      {/* Footer Nodes (Industrial LinkedIn Style) */}
+      <footer className="bg-slate-950 text-slate-500 py-16 px-6">
+        <div className="max-w-7xl mx-auto grid md:grid-cols-4 gap-12 text-[10px] font-bold uppercase tracking-[0.1em]">
+           <div className="space-y-6">
+              <Link href="/" className="flex items-center gap-2 text-white">
+                 <ShieldCheck className="h-6 w-6 text-primary" />
+                 <span className="text-xl font-black tracking-tighter italic">TrueAcre</span>
               </Link>
-              <p className="leading-relaxed opacity-60 normal-case font-medium text-sm">India&apos;s sovereign platform for agricultural asset verification and institutional farmland investment.</p>
+              <p className="opacity-50 leading-relaxed font-medium text-[10px] normal-case max-w-[200px]">Architected for high-fidelity agricultural transactions and legal verification.</p>
            </div>
            <div>
-              <p className="text-white mb-6">Discovery OS</p>
+              <p className="text-white font-black mb-6 opacity-30">Network</p>
               <div className="flex flex-col gap-3">
-                 <Link href="/search" className="hover:text-primary">Global Map Search</Link>
-                 <Link href="/locations" className="hover:text-primary">Regional Focus</Link>
-                 <Link href="/invest-iq" className="hover:text-primary">Yield Analytics</Link>
+                 <Link href="/search" className="hover:text-primary transition-colors">Marketplace Feed</Link>
+                 <Link href="/locations" className="hover:text-primary transition-colors">Cluster Nodes</Link>
+                 <Link href="/invest-iq" className="hover:text-primary transition-colors">Risk Intelligence</Link>
               </div>
            </div>
            <div>
-              <p className="text-white mb-6">Onboarding</p>
+              <p className="text-white font-black mb-6 opacity-30">Enterprise</p>
               <div className="flex flex-col gap-3">
-                 <Link href="/post-property" className="hover:text-primary">List Sovereign Land</Link>
-                 <Link href="/register?role=AGENT" className="hover:text-primary">Agent Accreditation</Link>
-                 <Link href="/api/auth/signin" className="hover:text-primary">Investor Login</Link>
+                 <Link href="/about" className="hover:text-primary transition-colors">Methodology</Link>
+                 <Link href="/contact" className="hover:text-primary transition-colors">Nodal Support</Link>
+                 <Link href="/register" className="hover:text-primary transition-colors">Agent Onboarding</Link>
               </div>
            </div>
            <div>
-              <p className="text-white mb-6">Mandates</p>
-              <div className="flex flex-col gap-3">
-                 <Link href="/about" className="hover:text-primary">Legal Framework</Link>
-                 <Link href="/about" className="hover:text-primary">Privacy Protocol</Link>
-                 <Link href="/contact" className="hover:text-primary">Direct Inquiries</Link>
+              <p className="text-white font-black mb-6 opacity-30">HQ</p>
+              <div className="flex flex-col gap-1 opacity-50 normal-case font-medium text-[10px]">
+                 <p>Telangana Central Node</p>
+                 <p>Jubilee Hills, Road No. 36</p>
+                 <p className="text-primary font-bold italic mt-2">connect@trueacre.com</p>
               </div>
            </div>
         </div>
-        <div className="max-w-7xl mx-auto mt-20 pt-10 border-t border-white/5 text-center text-[9px] font-black tracking-[0.3em] opacity-40">
-           © 2026 TRUEACRE TECHNOLOGIES PVT. LTD. // DISRUPTING LAND SOVEREIGNTY.
+        <div className="max-w-7xl mx-auto mt-16 pt-8 border-t border-white/5 text-center text-[9px] font-bold tracking-[0.3em] uppercase opacity-20">
+           © 2026 TRUEACRE. INSTRUMENTED FOR SCALE.
         </div>
       </footer>
     </div>

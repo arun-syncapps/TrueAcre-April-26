@@ -5,14 +5,24 @@ import Navbar from "@/components/Navbar";
 import FilterBar from "@/components/FilterBar";
 import PropertyCard from "@/components/PropertyCard";
 import MapPreview from "@/components/MapPreview";
-import { ShieldCheck, Star, TrendingUp, Bell, Loader2, AlertCircle } from "lucide-react";
+import { 
+  ShieldCheck, Loader2, AlertCircle, MapPin, 
+  Settings, Globe, Mountain, Briefcase, Droplets,
+  SlidersHorizontal, Map as MapIcon, List, 
+  User, TrendingUp, Info, Bookmark, 
+  ChevronRight, Search, Zap, Activity
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 import { track, EVENTS } from "@/lib/analytics";
+import Link from "next/link";
 
 export default function SearchPage() {
   const [properties, setProperties] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [viewMode, setViewMode] = useState<"SPLIT" | "FEED" | "MAP">("SPLIT");
 
   useEffect(() => {
     async function fetchProperties() {
@@ -40,83 +50,153 @@ export default function SearchPage() {
     isTitleVerified: p.verificationStatus === "APPROVED",
   }));
 
+  const stats = [
+    { name: "Verified Assets", val: verifiedCount.toString(), icon: ShieldCheck },
+    { name: "Market Velocity", val: "+12.4%", icon: TrendingUp },
+    { name: "Active Capital", val: "₹420Cr", icon: Activity },
+  ];
+
   return (
-    <div className="min-h-screen bg-slate-50 font-sans flex flex-col">
+    <div className="min-h-screen bg-white font-sans flex flex-col relative overflow-hidden">
       <Navbar />
-      <FilterBar />
+      
+      {/* Category Discovery Bar (Airbnb Compact Style) */}
+      <header className="bg-white border-b border-slate-100 pt-16 overflow-hidden sticky top-0 z-30 shadow-sm transition-all h-[120px]">
+        <div className="max-w-[1800px] mx-auto px-6 h-full flex items-center justify-between">
+           <div className="flex items-center gap-10 h-full overflow-x-auto no-scrollbar scroll-smooth">
+              {[
+                { name: "Prime Clusters", icon: Globe, active: true },
+                { name: "Consolidated Tracts", icon: Mountain },
+                { name: "Yield Specialists", icon: Briefcase },
+                { name: "Organic Plots", icon: Droplets },
+                { name: "Elite Listings", icon: ShieldCheck },
+              ].map((cat, i) => (
+                <button 
+                  key={i} 
+                  className={`flex flex-col items-center gap-1.5 h-full justify-center min-w-max border-b-[2px] transition-all ${cat.active ? 'border-primary text-primary' : 'border-transparent text-slate-400 hover:text-slate-900'}`}
+                >
+                   <cat.icon className="h-4.5 w-4.5" />
+                   <span className="text-[10px] font-bold uppercase tracking-[0.1em] leading-none pb-1">{cat.name}</span>
+                </button>
+              ))}
+           </div>
+           
+           <div className="hidden lg:flex items-center gap-4 ml-8">
+              <div className="flex bg-slate-100/60 p-0.5 rounded-lg border border-slate-200/50">
+                 <button 
+                   onClick={() => setViewMode("SPLIT")}
+                   className={`h-7 px-3 rounded-md text-[9px] font-bold uppercase tracking-wider flex items-center gap-1.5 transition-all ${viewMode === "SPLIT" ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-400 hover:text-slate-600'}`}
+                 >
+                    <List className="h-3 w-3" /> Split
+                 </button>
+                 <button 
+                   onClick={() => setViewMode("FEED")}
+                   className={`h-7 px-3 rounded-md text-[9px] font-bold uppercase tracking-wider flex items-center gap-1.5 transition-all ${viewMode === "FEED" ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-400 hover:text-slate-600'}`}
+                 >
+                    <List className="h-3 w-3" /> Feed
+                 </button>
+              </div>
+              <Button variant="outline" className="h-8 rounded-lg px-4 text-[9px] font-bold uppercase tracking-widest gap-2 border-slate-200 hover:bg-slate-50 transition-all">
+                <SlidersHorizontal className="h-3.5 w-3.5" /> Intelligence Filters
+              </Button>
+           </div>
+        </div>
+      </header>
 
-      <main className="flex-1 flex flex-col md:flex-row h-[calc(100vh-120px)] overflow-hidden">
-        {/* List View */}
-        <div className="w-full md:w-1/2 flex flex-col overflow-y-auto bg-slate-50 pb-10">
-          <div className="p-4 md:p-8">
-            {/* Trust Badges Tier */}
-            <div className="flex flex-wrap items-center gap-3 mb-8">
-              <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-slate-500 bg-white border-2 border-slate-50 px-4 py-2 rounded-xl shadow-sm">
-                 <ShieldCheck className="h-4 w-4 text-emerald-600" />
-                 <span><strong className="text-slate-900">{verifiedCount}</strong> Legal Checks Approved</span>
+      {/* Main Content Area: Split View (Zillow UX Compact) */}
+      <div className="flex flex-1 overflow-hidden h-[calc(100vh-120px)]">
+        
+        {/* Left Side: Scrollable Feed */}
+        <div className={`transition-all duration-300 overflow-y-auto custom-scrollbar bg-white ${viewMode === "FEED" ? 'w-full px-12 pb-24' : viewMode === "SPLIT" ? 'w-full lg:w-[48%] px-5 pb-20 border-r border-slate-100' : 'hidden'}`}>
+           <div className={`mx-auto space-y-8 pt-6 ${viewMode === "FEED" ? 'max-w-7xl' : 'max-w-4xl'}`}>
+              
+              {/* Institutional Market Stats (Tight) */}
+              <div className="grid grid-cols-3 gap-3">
+                 {stats.map((s, i) => (
+                   <div key={i} className="rounded-xl border border-slate-100 bg-slate-50/30 p-3 h-16 flex flex-col items-center justify-center text-center group cursor-pointer hover:bg-slate-900 transition-all active:scale-95">
+                      <p className="text-[14px] font-black text-slate-900 group-hover:text-white tracking-tighter italic leading-none">{s.val}</p>
+                      <p className="text-[8px] font-bold text-slate-400 group-hover:text-slate-500 uppercase tracking-[0.15em] mt-1.5 leading-none">{s.name}</p>
+                   </div>
+                 ))}
               </div>
-              <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-slate-500 bg-white border-2 border-slate-50 px-4 py-2 rounded-xl shadow-sm">
-                 <Star className="h-4 w-4 text-amber-500" />
-                 <span><strong className="text-slate-900">4.9</strong> High-Trust Rating</span>
-              </div>
-            </div>
 
-            <div className="mb-10">
-               <h1 className="text-3xl font-black text-slate-900 tracking-tighter mb-2 uppercase">Verified Land Assets</h1>
-               <p className="text-slate-500 font-medium font-medium">Discover unique agricultural terrain with 100% legal audit trails.</p>
-            </div>
-
-            {loading ? (
-              <div className="flex flex-col items-center justify-center py-20 opacity-40">
-                <Loader2 className="h-10 w-10 animate-spin text-primary mb-4" />
-                <p className="text-xs font-black uppercase tracking-widest">Querying GIS Database...</p>
+              {/* Feed Header Logic */}
+              <div className="space-y-6">
+                 <div className="flex items-center justify-between border-b border-slate-50 pb-4">
+                    <div className="space-y-0.5">
+                       <h2 className="text-[11px] font-black text-slate-900 tracking-[0.2em] uppercase italic flex items-center gap-2 leading-none">
+                          <Activity className="h-3.5 w-3.5 text-primary" /> Active Regional Clusters
+                       </h2>
+                       <p className="text-[8px] font-bold text-slate-400 uppercase tracking-widest opacity-60 leading-none italic">Verified Registry protocol active</p>
+                    </div>
+                    <Badge variant="outline" className="text-primary border-primary/20 bg-primary/5 font-bold uppercase text-[8px] tracking-widest rounded-md px-2.5 h-6">{properties.length} Results</Badge>
+                 </div>
+                 
+                 {loading ? (
+                    <div className="flex flex-col items-center justify-center py-24 bg-slate-50/30 rounded-2xl border border-dashed border-slate-100 animate-in fade-in">
+                       <Loader2 className="h-8 w-8 animate-spin text-primary opacity-20 mb-4" />
+                       <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest animate-pulse">Syncing Protocols...</p>
+                    </div>
+                 ) : properties.length === 0 ? (
+                    <div className="py-24 text-center rounded-2xl border-2 border-dashed border-slate-50 flex flex-col items-center">
+                       <Search className="h-10 w-10 text-slate-100 mb-4" />
+                       <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest italic max-w-[200px] leading-relaxed">No clusters detected in this node.</p>
+                       <Button variant="ghost" className="mt-4 text-[9px] font-bold uppercase tracking-widest text-primary h-8 hover:bg-primary/5">Reset Context</Button>
+                    </div>
+                 ) : (
+                    <div className={`grid gap-4 ${viewMode === "FEED" ? 'grid-cols-1 md:grid-cols-2 lg:grid-cols-4' : 'grid-cols-1 md:grid-cols-2'}`}>
+                       {properties.map((property) => (
+                         <div key={property.id}>
+                            <PropertyCard property={property} />
+                         </div>
+                       ))}
+                    </div>
+                 )}
               </div>
-            ) : error ? (
-              <div className="p-8 bg-red-50 border-2 border-red-100 rounded-[2rem] text-center">
-                 <AlertCircle className="h-10 w-10 text-red-500 mx-auto mb-4" />
-                 <h2 className="text-lg font-black text-slate-900 uppercase tracking-tight">Search Disrupted</h2>
-                 <p className="text-xs text-red-700 font-medium mt-1 leading-relaxed">Ensure your DATABASE_URL is correctly configured in the .env file to enable live listings.</p>
-                 <Button variant="outline" className="mt-6 border-red-200 text-red-700 font-black h-12 rounded-xl uppercase text-[10px] tracking-widest" onClick={() => window.location.reload()}>Retry Query</Button>
-              </div>
-            ) : properties.length === 0 ? (
-               <div className="text-center py-20 bg-white border-2 border-dashed border-slate-200 rounded-[3rem]">
-                  <MapPin className="h-12 w-12 text-slate-200 mx-auto mb-4" />
-                  <h3 className="text-xl font-black text-slate-900 uppercase">No active listings</h3>
-                  <p className="text-sm text-slate-500 font-medium mt-2">Check back soon for new legal audits in your area.</p>
-               </div>
-            ) : (
-              <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
-                {properties.map((property) => (
-                  <PropertyCard key={property.id} property={property} />
-                ))}
-              </div>
-            )}
-
-            <div className="mt-12 bg-slate-900 text-white p-10 rounded-[2.5rem] relative overflow-hidden group shadow-2xl">
-              <div className="absolute top-0 right-0 p-8 opacity-10 group-hover:scale-110 transition-transform">
-                <Bell className="h-32 w-32" />
-              </div>
-              <div className="relative z-10">
-                <p className="text-[10px] font-black uppercase tracking-widest text-primary mb-2">Automated Discovery</p>
-                <h3 className="text-2xl font-black text-white leading-tight mb-4 uppercase tracking-tighter">Receive Priority Asset Alerts</h3>
-                <p className="text-sm text-slate-400 font-medium mb-8 max-w-sm">We&apos;ll notify you via WhatsApp the moment a new property in your target mandal passes the 15-year EC audit.</p>
-                <Button className="h-14 px-8 font-black bg-primary text-white rounded-2xl shadow-xl shadow-primary/30 uppercase tracking-widest text-[10px]">Setup Location Alert</Button>
-              </div>
-            </div>
-          </div>
+           </div>
         </div>
 
-        {/* Map View */}
-        <div className="hidden md:flex flex-col md:w-1/2 bg-slate-200 border-l relative shrink-0 min-h-[calc(100vh-120px)]">
-           <MapPreview properties={mapProperties} />
+        {/* Right Side: High-Resolution Geospatial Mapping (Zillow UX Compact) */}
+        <div className={`transition-all duration-700 bg-slate-50 relative group overflow-hidden ${viewMode === "SPLIT" ? 'lg:block lg:w-[52%]' : 'hidden'}`}>
+           <MapPreview properties={mapProperties} height="100%" center={{ lat: 17.5, lng: 78.5 }} zoom={9} />
+           
+           <div className="absolute top-4 left-4 right-4 z-10 flex flex-col gap-2 pointer-events-none">
+              <div className="bg-slate-900/90 backdrop-blur-md p-4 rounded-xl border border-white/10 shadow-2xl pointer-events-auto max-w-[340px]">
+                 <div className="flex items-center justify-between mb-3">
+                    <div className="flex items-center gap-2">
+                       <Globe className="h-3.5 w-3.5 text-primary" />
+                       <div>
+                          <h4 className="text-[9px] font-black text-white uppercase tracking-[0.1em] leading-none mb-1">Spatial Identity</h4>
+                          <p className="text-[7px] font-bold text-slate-400 uppercase tracking-widest opacity-60 leading-none">Vetted Perimeter Protocol active</p>
+                       </div>
+                    </div>
+                    <Badge className="bg-emerald-500/80 text-white border-none font-bold text-[7px] uppercase tracking-widest rounded-md px-1.5 h-4">Live Link</Badge>
+                 </div>
+                 <Button className="w-full bg-primary hover:bg-primary/95 text-white h-9 rounded-lg text-[10px] font-bold uppercase tracking-widest shadow-xl shadow-primary/10 gap-2">
+                    Analyze Market Cluster <TrendingUp className="h-3.5 w-3.5" />
+                 </Button>
+              </div>
+           </div>
+
+           <div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-10 pointer-events-auto">
+              <Button className="bg-white text-slate-900 border border-slate-200 h-9 px-6 rounded-lg font-bold text-[9px] uppercase tracking-widest shadow-xl hover:bg-slate-50 transition-all active:scale-95">
+                Redefine Search Area
+              </Button>
+           </div>
         </div>
-      </main>
+
+      </div>
+
+      {/* Floating Control for Mobile (Tight) */}
+      <div className="lg:hidden fixed bottom-6 left-1/2 -translate-x-1/2 z-40">
+         <Button 
+            onClick={() => setViewMode(viewMode === "FEED" ? "MAP" : "FEED")}
+            className="bg-slate-900 text-white rounded-full h-11 px-8 font-bold text-[10px] uppercase tracking-widest shadow-2xl flex items-center gap-3 border border-white/10"
+         >
+            {viewMode === "FEED" ? <MapIcon className="h-4 w-4 text-primary" /> : <List className="h-4 w-4 text-primary" />}
+            {viewMode === "FEED" ? "Spatial Map" : "Asset Feed"}
+         </Button>
+      </div>
     </div>
-  );
-}
-
-function MapPin(props: any) {
-  return (
-    <svg {...props} xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
   );
 }

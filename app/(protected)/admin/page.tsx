@@ -3,155 +3,125 @@
 import RBACWrapper from "@/components/auth/RBACWrapper";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { 
-  ShieldAlert, Users, MapPin, AlertTriangle, CheckCircle, 
-  Clock, FileText, ArrowUpRight, BarChart3, TrendingUp, 
-  Activity, ShieldCheck, Zap
+  Users, MapPin, ShieldCheck, CheckCircle, XCircle, 
+  AlertTriangle, BarChart3, TrendingUp, Settings, 
+  Search, ExternalLink, MoreHorizontal 
 } from "lucide-react";
-import Navbar from "@/components/Navbar";
 import Link from "next/link";
+import Navbar from "@/components/Navbar";
 
 export default function AdminDashboard() {
   return (
-    <RBACWrapper allowedRoles={["SUPER_ADMIN", "VERIFIER"]}>
-      <div className="min-h-screen bg-slate-50 font-sans">
+    <RBACWrapper allowedRoles={["SUPER_ADMIN"]}>
+      <div className="min-h-screen bg-slate-50 font-sans pb-20">
         <Navbar />
         <div className="max-w-7xl mx-auto px-4 py-8">
-          <div className="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-4">
+          <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
             <div>
-              <h1 className="text-3xl font-black tracking-tighter text-slate-900 flex items-center gap-3">
-                <ShieldCheck className="h-8 w-8 text-primary" /> Admin Command Center
-              </h1>
-              <p className="text-sm text-slate-500 font-bold uppercase tracking-widest mt-1 opacity-70">Strategic Platform Oversight & Governance</p>
+              <h1 className="text-3xl font-black tracking-tighter text-slate-900">Platform Command Center</h1>
+              <p className="text-slate-500 font-medium">Monitoring platform integrity and transaction flow.</p>
             </div>
-            <div className="flex gap-2">
-              <Badge variant="outline" className="bg-emerald-50 text-emerald-700 border-emerald-100 flex gap-2 items-center px-4 py-2 text-xs font-black">
-                <Activity className="h-3.5 w-3.5 animate-pulse" /> Platform Status: HEALTHY
-              </Badge>
+            <div className="flex gap-4">
+              <Button variant="outline" className="h-12 border-slate-200 font-black text-[10px] uppercase tracking-widest px-6 shadow-sm">Audit Engine</Button>
+              <Button className="bg-primary hover:bg-primary/90 text-white font-black text-xs uppercase tracking-widest px-6 h-12 shadow-lg shadow-primary/20 gap-2">
+                <Settings className="h-4 w-4" /> Global Settings
+              </Button>
             </div>
           </div>
 
-          {/* System Critical Stats */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
             {[
-              { icon: MapPin, label: "Total Asset Value", value: "₹45.2 Cr", color: "text-primary", bg: "bg-primary/5", change: "+12.5%" },
-              { icon: Users, label: "Total Platform Users", value: "4,891", color: "text-blue-500", bg: "bg-blue-50", change: "+8.2%" },
-              { icon: ShieldAlert, label: "KYC Pending Review", value: "23", color: "text-amber-500", bg: "bg-amber-50", change: "-4" },
-              { icon: Zap, label: "Avg Close Rate", value: "68%", color: "text-purple-500", bg: "bg-purple-50", change: "+5.1%" },
-            ].map((stat) => (
-              <Card key={stat.label} className="border-slate-200 shadow-sm hover:shadow-md transition-shadow">
+              { label: "Total Asset GV", value: "₹840 Cr", icon: BarChart3, color: "text-blue-500" },
+              { label: "Vetted Sellers", value: "1,204", icon: ShieldCheck, color: "text-emerald-500" },
+              { label: "Pending Vetting", value: "34", icon: AlertTriangle, color: "text-amber-500" },
+              { label: "Failed Integrity", value: "12", icon: XCircle, color: "text-red-500" },
+            ].map((stat, i) => (
+              <Card key={i} className="border-slate-200 shadow-sm">
                 <CardContent className="p-5">
-                  <div className="flex justify-between items-start mb-4">
-                    <div className={`w-10 h-10 rounded-xl ${stat.bg} flex items-center justify-center shrink-0`}>
-                      <stat.icon className={`h-5 w-5 ${stat.color}`} />
-                    </div>
-                    <Badge variant="ghost" className="text-[10px] font-black text-emerald-600 bg-emerald-50 px-1.5 py-0.5">
-                      {stat.change} <TrendingUp className="h-2.5 w-2.5 ml-1" />
-                    </Badge>
+                  <div className="flex items-center gap-3 mb-3">
+                    <stat.icon className={`h-4 w-4 ${stat.color}`} />
+                    <span className="text-[10px] font-black uppercase text-slate-400 tracking-widest">{stat.label}</span>
                   </div>
-                  <p className="text-2xl font-black text-slate-900 tracking-tight">{stat.value}</p>
-                  <p className="text-[10px] uppercase font-black text-slate-400 tracking-widest mt-1">{stat.label}</p>
+                  <p className="text-2xl font-bold text-slate-900">{stat.value}</p>
                 </CardContent>
               </Card>
             ))}
           </div>
 
-          <div className="grid lg:grid-cols-3 gap-6">
-            {/* Verification Queue */}
+          <div className="grid lg:grid-cols-3 gap-8">
             <Card className="lg:col-span-2 border-slate-200 shadow-sm overflow-hidden">
-              <CardHeader className="border-b bg-slate-50/50 pb-4">
-                <div className="flex justify-between items-center">
-                  <CardTitle className="text-base font-black flex items-center gap-2">
-                    <ShieldAlert className="h-4 w-4 text-amber-500" /> Critical Verification Queue
-                  </CardTitle>
-                  <Link href="/admin/verification">
-                    <Button variant="ghost" size="sm" className="text-primary gap-1 text-[11px] font-black uppercase tracking-tighter">
-                      Open Audit Center <ArrowUpRight className="h-3 w-3" />
-                    </Button>
-                  </Link>
-                </div>
+              <CardHeader className="border-b bg-slate-50/50 flex flex-row items-center justify-between">
+                <CardTitle className="text-xs font-black uppercase tracking-widest text-slate-400 flex items-center gap-2">
+                  <ShieldCheck className="h-4 w-4 text-emerald-500" /> Pending Asset Vetting List
+                </CardTitle>
+                <MoreHorizontal className="h-4 w-4 text-slate-400 cursor-pointer" />
               </CardHeader>
               <CardContent className="p-0">
                 <div className="divide-y divide-slate-100">
                   {[
-                    { type: "KYC", name: "Rajesh K. (Agent)", detail: "PAN + Aadhaar Uploaded", status: "PENDING", time: "2h ago", priority: "HIGH" },
-                    { type: "Title", name: "Prop: Red Soil Plot, Vikarabad", detail: "Encumbrance Certificate", status: "IN_REVIEW", time: "5h ago", priority: "CRITICAL" },
-                    { type: "KYC", name: "Sneha Rao (Buyer)", detail: "Proof of Identity", status: "PENDING", time: "1d ago", priority: "MEDIUM" },
-                    { type: "Lead", name: "AgriInvest Co -> prop-2", detail: "Transaction Verification", status: "PENDING", time: "2d ago", priority: "LOW" },
+                    { asset: "Vikarabad Cluster A-2", vendor: "Rahul AgriCorp", date: "15m ago", priority: "HIGH" },
+                    { asset: "Warangal South Plot", vendor: "Individual - Suresh", date: "2h ago", priority: "MEDIUM" },
+                    { asset: "Medak Hilltop 12Ac", vendor: "GreenLand Ltd", date: "5h ago", priority: "HIGH" },
+                    { asset: "Khammam Citrus Farm", vendor: "Meera Nair", date: "1d ago", priority: "LOW" },
                   ].map((item, i) => (
-                    <div key={i} className="flex items-center gap-4 p-5 hover:bg-slate-50 transition-colors cursor-pointer group">
-                      <div className="w-10 h-10 rounded-xl bg-white border border-slate-200 flex items-center justify-center shrink-0 group-hover:border-primary/30 group-hover:bg-primary/5 transition-all">
-                        {item.type === "KYC" ? <Users className="h-5 w-5 text-primary" /> : item.type === "Lead" ? <Zap className="h-5 w-5 text-purple-500" /> : <FileText className="h-5 w-5 text-amber-600" />}
-                      </div>
+                    <div key={i} className="p-5 flex items-center gap-4 hover:bg-slate-50 transition-colors group cursor-pointer">
                       <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-2">
-                          <p className="font-bold text-sm text-slate-900 leading-none">{item.name}</p>
-                          <Badge className={`text-[9px] h-4 font-black ${item.priority === 'CRITICAL' ? 'bg-red-50 text-red-600' : item.priority === 'HIGH' ? 'bg-amber-50 text-amber-600' : 'bg-slate-100 text-slate-500'}`}>
-                            {item.priority}
-                          </Badge>
+                        <div className="flex items-center gap-3 mb-1">
+                          <h4 className="font-bold text-sm text-slate-900 truncate">{item.asset}</h4>
+                          <span className={`text-[8px] font-black px-1.5 py-0.5 rounded ${item.priority === 'HIGH' ? 'bg-red-50 text-red-500' : 'bg-slate-100 text-slate-400'}`}>{item.priority}</span>
                         </div>
-                        <p className="text-xs text-slate-500 mt-1 font-medium">{item.detail}</p>
+                        <p className="text-[10px] text-slate-500 font-bold uppercase">{item.vendor} • {item.date}</p>
                       </div>
-                      <div className="text-right shrink-0 px-4">
-                        <p className="text-[10px] font-black text-slate-400 uppercase tracking-tighter">{item.time}</p>
-                        <Badge variant="outline" className={`mt-1 text-[9px] border-none px-0 ${item.status === 'IN_REVIEW' ? 'text-blue-600' : 'text-amber-600'}`}>
-                          {item.status.replace("_", " ")}
-                        </Badge>
+                      <div className="flex gap-2">
+                        <Button variant="outline" className="h-9 px-3 text-emerald-600 hover:bg-emerald-50 border-emerald-100"><CheckCircle className="h-4 w-4" /></Button>
+                        <Button variant="outline" className="h-9 px-3 text-red-600 hover:bg-red-50 border-red-100"><XCircle className="h-4 w-4" /></Button>
                       </div>
-                      <Button size="sm" variant="outline" className="h-8 text-[11px] font-bold group-hover:bg-primary group-hover:text-white transition-all">Review</Button>
                     </div>
                   ))}
                 </div>
-                <div className="p-4 bg-slate-50 border-t flex justify-center">
-                  <Link href="/admin/users" className="text-[10px] font-black text-slate-400 hover:text-primary uppercase tracking-widest transition-colors flex items-center gap-1.5 ">
-                    View all platform users <ArrowUpRight className="h-3 w-3" />
+                <div className="p-4 bg-slate-50 border-t flex justify-center text-center">
+                  <Link href="/admin/vetting" className="text-[10px] font-black text-slate-400 hover:text-primary uppercase tracking-widest flex items-center gap-1.5 transition-colors">
+                    Access Asset Audit Engine <ExternalLink className="h-3.5 w-3.5" />
                   </Link>
                 </div>
               </CardContent>
             </Card>
 
-            {/* Platform Activity */}
             <div className="space-y-6">
               <Card className="border-slate-200 shadow-sm">
-                <CardHeader className="pb-2">
-                  <CardTitle className="text-sm font-black flex items-center gap-2 uppercase tracking-widest text-slate-500">
-                    <BarChart3 className="h-4 w-4" /> Activity Pulse
+                <CardHeader className="pb-4 border-b border-slate-50">
+                  <CardTitle className="text-xs font-black uppercase tracking-widest text-slate-400 flex items-center gap-2">
+                    <AlertTriangle className="h-3.5 w-3.5" /> Platform Integrity Monitor
                   </CardTitle>
                 </CardHeader>
-                <CardContent className="space-y-4">
-                  <div className="grid grid-cols-2 gap-4">
-                    <div className="bg-slate-50 p-4 rounded-2xl border border-slate-100">
-                      <p className="text-[10px] uppercase font-black text-slate-400 mb-1">Page Views</p>
-                      <p className="text-xl font-black text-slate-900">45.2K</p>
-                    </div>
-                    <div className="bg-slate-50 p-4 rounded-2xl border border-slate-100">
-                      <p className="text-[10px] uppercase font-black text-slate-400 mb-1">Escrows</p>
-                      <p className="text-xl font-black text-slate-900">12</p>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-4 bg-primary/5 p-4 rounded-2xl border border-primary/10">
-                    <Zap className="h-5 w-5 text-primary" />
-                    <div>
-                      <p className="text-xs font-bold text-slate-900">8 New Inquiries</p>
-                      <p className="text-[10px] text-primary font-black uppercase">Last 60 Minutes</p>
-                    </div>
+                <CardContent className="p-0">
+                  <div className="divide-y divide-slate-100">
+                    {[
+                      { node: "Node-1 Cluster Telangana", status: "HEALTHY", traffic: "High" },
+                      { node: "Node-2 Audit Pipeline", status: "HEALTHY", traffic: "Steady" },
+                      { node: "Node-3 GIS Latency", status: "WARNING", traffic: "Spiking" },
+                    ].map((node, i) => (
+                      <div key={i} className="px-5 py-4">
+                        <div className="flex justify-between items-center mb-1">
+                          <p className="text-xs font-bold text-slate-900">{node.node}</p>
+                          <span className={`text-[9px] font-black px-1.5 py-0.5 rounded ${node.status === 'HEALTHY' ? 'bg-emerald-50 text-emerald-600' : 'bg-amber-50 text-amber-600'}`}>{node.status}</span>
+                        </div>
+                        <p className="text-[10px] text-slate-400 font-bold uppercase">{node.traffic} traffic load</p>
+                      </div>
+                    ))}
                   </div>
                 </CardContent>
               </Card>
 
-              <Card className="bg-slate-900 text-white border-none shadow-xl overflow-hidden relative group">
-                <div className="absolute inset-0 bg-gradient-to-br from-primary/20 to-transparent opacity-50" />
-                <CardContent className="p-6 relative z-10">
-                  <ShieldCheck className="h-8 w-8 text-primary mb-4" />
-                  <h3 className="text-lg font-black tracking-tight mb-2">Advanced User Governance</h3>
-                  <p className="text-xs text-slate-400 leading-relaxed mb-6 font-medium">Manage global trust scores, role permissions, and platform security policies across all entities.</p>
-                  <Link href="/admin/users">
-                    <Button className="w-full bg-primary hover:bg-primary/90 text-white font-black text-xs uppercase tracking-widest h-12">
-                      Access Governance Panel
-                    </Button>
-                  </Link>
-                </CardContent>
+              <Card className="bg-slate-900 text-white p-6 rounded-xl shadow-lg relative overflow-hidden">
+                <div className="absolute top-0 right-0 p-4 opacity-10"><TrendingUp className="h-16 w-16" /></div>
+                <div className="relative z-10">
+                  <p className="text-[10px] font-black text-emerald-400 uppercase tracking-widest mb-1 italic">Platform Insight</p>
+                  <h3 className="text-2xl font-bold mb-4 tracking-tight">Growth Projection</h3>
+                  <p className="text-xs text-white/50 leading-relaxed font-medium mb-6">User retention is up 12% in Telangana cluster. Expansion to Karnataka pending regulatory audit.</p>
+                  <Button className="w-full bg-white/10 hover:bg-white/20 text-white font-black uppercase tracking-widest text-[10px] h-10 border-none">Global Logs</Button>
+                </div>
               </Card>
             </div>
           </div>
